@@ -9,6 +9,8 @@ declare global {
   interface Window {
     dataLayer?: Record<string, unknown>[];
     fbq?: (...args: unknown[]) => void;
+    /** Set by TrackingScripts when this site loads its own Meta Pixel (`tracking.metaPixelId`). */
+    __phfOwnPixel?: boolean;
   }
 }
 
@@ -26,11 +28,16 @@ export function pushEvent(event: string, params: Params = {}) {
   if (debug) console.info("[dataLayer]", event, data);
 }
 
-/** Fire a Meta Pixel event if the pixel is loaded directly (not via GTM). */
+/**
+ * Fire a Meta Pixel event, only when this site loads its own pixel. A pixel
+ * that comes with pasted GTM code is ClickBright's: GTM sends its events
+ * (Lead on the dataLayer's generate_lead), so firing here as well would send
+ * every enquiry to Meta twice.
+ */
 export function metaEvent(name: string, params: Params = {}, opts: { eventId?: string; custom?: boolean } = {}) {
   if (typeof window === "undefined") return;
   const data = clean(params);
   if (debug) console.info("[meta]", name, data, opts.eventId ?? "");
-  if (typeof window.fbq !== "function") return;
+  if (window.__phfOwnPixel !== true || typeof window.fbq !== "function") return;
   window.fbq(opts.custom ? "trackCustom" : "track", name, data, opts.eventId ? { eventID: opts.eventId } : undefined);
 }

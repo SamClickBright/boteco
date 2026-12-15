@@ -40,12 +40,13 @@ const focusRing =
  * Round radio marker on every option, so each one reads as "pick one":
  * an empty ring, or filled in the action colour with a tick.
  */
-function Marker({ checked, onPhoto }: { checked: boolean; onPhoto?: boolean }) {
+function Marker({ checked, onPhoto, small }: { checked: boolean; onPhoto?: boolean; small?: boolean }) {
   return (
     <span
       aria-hidden
       className={cn(
-        "grid size-6 shrink-0 place-items-center rounded-full border-2 transition-colors duration-200",
+        "grid shrink-0 place-items-center rounded-full border-2 transition-colors duration-200",
+        small ? "size-5" : "size-6",
         // Hover brightens the ring but never turns it gold: gold means picked.
         checked
           ? "border-action bg-action text-action-contrast"
@@ -54,7 +55,7 @@ function Marker({ checked, onPhoto }: { checked: boolean; onPhoto?: boolean }) {
             : "border-ink/60 bg-canvas group-hover:border-ink/85",
       )}
     >
-      {checked ? <Check width={14} height={14} className="animate-pop" /> : null}
+      {checked ? <Check width={small ? 12 : 14} height={small ? 12 : 14} className="animate-pop" /> : null}
     </span>
   );
 }
@@ -116,6 +117,82 @@ export function ImageChoice({
           <span className="mt-1 block text-[15px] leading-snug text-muted sm:text-[15.5px]">{description}</span>
         ) : null}
       </span>
+    </label>
+  );
+}
+
+/**
+ * Compact photo tile, three to a row on phones: the photo says what the
+ * occasion is, the label underneath stays readable on any photo.
+ */
+export function PhotoTile({
+  label,
+  image,
+  sizes,
+  eager,
+  ...base
+}: BaseProps & {
+  label: string;
+  image: { src: string; alt: string; position?: string };
+  sizes: string;
+  eager?: boolean;
+}) {
+  const { checked, name, value } = base;
+  return (
+    <label
+      className={cn(
+        "group flex cursor-pointer select-none flex-col overflow-hidden rounded-[14px] border transition-[border-color,background-color,box-shadow] duration-200",
+        frame(checked),
+        focusRing,
+      )}
+    >
+      <input type="radio" name={name} value={value} checked={checked} className="sr-only" {...radioHandlers(base)} />
+      <span className="relative block aspect-[5/4] overflow-hidden bg-accent-soft/40">
+        <Image
+          src={image.src}
+          alt=""
+          fill
+          sizes={sizes}
+          loading={eager ? "eager" : "lazy"}
+          style={image.position ? { objectPosition: image.position } : undefined}
+          className="object-cover transition-transform duration-500 ease-out-soft group-hover:scale-[1.03]"
+        />
+        <span className="absolute top-1.5 right-1.5">
+          <Marker checked={checked} onPhoto small />
+        </span>
+      </span>
+      <span className="flex min-h-[3rem] items-center px-2 py-1.5 text-[14.5px] leading-[1.2] font-bold text-brand min-[400px]:text-[15.5px] sm:px-3 sm:text-[16.5px]">
+        {label}
+      </span>
+    </label>
+  );
+}
+
+/** Compact answer button, two to a row: label, optional small line, radio marker. */
+export function PillChoice({
+  label,
+  sub,
+  leading,
+  className,
+  ...base
+}: BaseProps & { label: string; sub?: string; leading?: ReactNode; className?: string }) {
+  const { checked, name, value } = base;
+  return (
+    <label
+      className={cn(
+        "group relative flex min-h-[54px] cursor-pointer select-none items-center gap-2.5 rounded-[12px] border px-3.5 py-2 text-left transition-[border-color,background-color,box-shadow] duration-200",
+        frame(checked),
+        focusRing,
+        className,
+      )}
+    >
+      <input type="radio" name={name} value={value} checked={checked} className="sr-only" {...radioHandlers(base)} />
+      {leading}
+      <span className="min-w-0 flex-1">
+        <span className="block text-[16px] leading-snug font-bold text-brand min-[400px]:text-[16.5px]">{label}</span>
+        {sub ? <span className="block text-[14px] leading-snug text-muted">{sub}</span> : null}
+      </span>
+      <Marker checked={checked} small />
     </label>
   );
 }

@@ -39,6 +39,15 @@ import type { ClientConfig, ImageAsset } from "@/config/types";
  * - Timeframe labels name months: roll them forward each month.
  * - Guest quotes are from the 2025 pack's "Comments & Reviews" page. Check
  *   the venue is happy to show them here.
+ *
+ * BROCHURE REDESIGN (15 Dec 2026, after ~£250 of Meta spend, 300+ landing
+ * page views and no genuine enquiries): the page sells the experience and
+ * offers the private events brochure. No prices, minimum spends or packages
+ * on the page; the budget question in the funnel still qualifies (£1,000
+ * hard stop unchanged). The callback time is an optional preference on the
+ * last step. The brochure is the "Email: acknowledgement + 2026 Events Pack
+ * PDF" step of the GHL workflow, sent on a contact's first enquiry only.
+ * The live version before this is git tag backup/pre-brochure-redesign.
  */
 
 const IMG = "/clients/the-nook";
@@ -80,6 +89,7 @@ const PHOTO = {
   starryBar: {
     src: `${IMG}/bar-starry-ceiling.jpg`,
     alt: "The bar under the starlit ceiling, with chandeliers and teal velvet chairs",
+    position: "50% 45%",
   },
   // 2026 events pack, Banquets page.
   banquetTable: {
@@ -97,6 +107,18 @@ const PHOTO = {
   diningPiano: {
     src: `${IMG}/dining-room-piano.jpg`,
     alt: "A full restaurant at lunch with the pianist playing in the foreground",
+  },
+  // 2026 events pack, Christmas page.
+  christmas: {
+    src: `${IMG}/christmas-tree.jpg`,
+    alt: "A gold Christmas tree beside The Nook On Five sign",
+    position: "50% 35%",
+  },
+  // 2026 events pack, Filming Location page (a camera crew at the window).
+  rooftopView: {
+    src: `${IMG}/rooftop-view-filming.jpg`,
+    alt: "A film crew at the floor-to-ceiling windows, looking out over Cheltenham",
+    position: "50% 30%",
   },
   chef: {
     src: `${IMG}/chef-john-burton-race.jpg`,
@@ -134,12 +156,17 @@ const config: ClientConfig = {
     logoLight: { src: `${IMG}/logo-white.png`, alt: "The Nook, Cheltenham", width: 120, height: 120 },
     logoDark: { src: `${IMG}/logo-green.png`, alt: "The Nook, Cheltenham", width: 120, height: 120 },
     favicon: `${IMG}/logo-green.png`,
-    heroImage: PHOTO.rooftop,
-    mobileHeroImage: PHOTO.rooftop,
+    // The starlit bar: the pack's own opening image, dark enough to carry the headline.
+    heroImage: PHOTO.starryBar,
+    mobileHeroImage: PHOTO.starryBar,
     eyebrow: "Now booking for 2027",
-    headline: "Hire Cheltenham’s only rooftop restaurant",
+    headline: "Make Your Next Celebration Extraordinary.",
     subheadline:
-      "Weddings, work events, birthdays and private dinners for up to 150 guests, five floors above Imperial Square, with menus by John Burton-Race.",
+      "Host an unforgettable private event at Cheltenham’s spectacular rooftop venue, combining panoramic views, exceptional dining and bespoke hospitality.",
+    ctaTitle: "Get Your Private Events Brochure",
+    ctaButton: "Get your brochure",
+    ctaText:
+      "Discover our stunning event spaces, bespoke packages and availability. Tell us a little about your event and our dedicated events team will help you find the perfect option.",
     trustPoints: ["Up to 116 seated", "Menus by John Burton-Race", "Five floors above Imperial Square"],
     keyFacts: [
       { label: "Seated dinner", value: "Up to 116" },
@@ -147,7 +174,7 @@ const config: ClientConfig = {
       { label: "Private Dining Room", value: "Up to 10" },
     ],
     mark: "glass",
-    reassurance: "Six quick questions, about a minute. No obligation to book.",
+    reassurance: "About a minute. No obligation to book.",
   },
 
   theme: {
@@ -193,7 +220,7 @@ const config: ClientConfig = {
   },
 
   funnel: {
-    eventLayout: "cards",
+    eventLayout: "tiles",
     eventTypes: [
       {
         id: "wedding",
@@ -223,11 +250,13 @@ const config: ClientConfig = {
         id: "christmas",
         label: "Christmas party",
         description: "Festive parties for teams, clients, family and friends",
+        image: PHOTO.christmas,
       },
       {
         id: "other",
         label: "Something else",
         description: "Filming, launches, charity dinners and more",
+        image: PHOTO.rooftopView,
       },
     ],
 
@@ -267,6 +296,8 @@ const config: ClientConfig = {
     ],
 
     callback: {
+      // A preference on the last step, not a step of its own (see the top).
+      optional: true,
       weekdays: [1, 2, 3, 4, 5],
       daysToShow: 5,
       // `until` hides a slot for "today" once it has ended.
@@ -301,12 +332,12 @@ const config: ClientConfig = {
 
     outcomes: {
       qualified: {
-        headline: "Thanks {firstName}, your enquiry is in.",
-        body: "Our events team will check your date and call you at the time you picked to talk through menus, timings and a visit to the rooftop.",
+        headline: "Thanks {firstName}, your brochure is on its way.",
+        body: "We’ve emailed our private events brochure to you. Our events team will be in touch to help with dates, menus and a visit to the rooftop.",
       },
       needs_review: {
-        headline: "Thanks {firstName}, your enquiry is in.",
-        body: "Our events team will look over your details and call you at the time you picked to talk through what’s possible.",
+        headline: "Thanks {firstName}, your brochure is on its way.",
+        body: "We’ve emailed our private events brochure to you. Our events team will look over your details and be in touch to talk through what’s possible.",
       },
       not_suitable: {
         headline: "Thanks {firstName}.",
@@ -317,30 +348,31 @@ const config: ClientConfig = {
     stepCopy: {
       event: {
         title: "What are you planning?",
-        // Shown before the first tap, where it encourages people to start.
-        subtitle: "Six quick questions, about a minute. No obligation to book.",
+        subtitle: "Pick one to start.",
       },
       guests: {
         title: "How many guests?",
-        subtitle: "A rough number is fine. We seat up to 116, or 150 for drinks and canapés.",
+        subtitle: "A rough number is fine.",
       },
       date: {
         title: "When is it?",
-        subtitle: "Choose your date if you have one, or a rough month. Monday to Wednesday costs the least.",
+        subtitle: "A rough month is fine, or pick your date if you have one.",
       },
       budget: {
         title: "What’s your total budget?",
-        subtitle: "Food, drink and venue hire together. A three-course banquet is around £85 a head.",
+        subtitle: "Food, drink and venue hire together. It helps us tailor your options.",
       },
       callback: {
         title: "When’s best for a quick call?",
         subtitle: "Our events team will call to check your date and talk through menus, drinks and a visit.",
       },
       contact: {
-        title: "Who should we call?",
-        subtitle: "Last step. We’ll check your date and call you at the time you picked.",
+        title: "Where should we send your private events brochure?",
+        subtitle: "We’ll email it to you straight away, and our events team will be in touch to help you plan.",
       },
     },
+    submitLabel: "Send my brochure",
+    thankYouNote: "It should reach your inbox in a few minutes. If you can’t see it, check your junk or promotions folder.",
   },
 
   tracking: {
@@ -352,9 +384,12 @@ const config: ClientConfig = {
   },
 
   landing: {
+    // Below the funnel, in the order that sells the experience: what guests
+    // say, the spaces, the food, a look inside, then questions. No prices
+    // on the page (see the note at the top).
     about: {
       title: "Menus by John Burton-Race",
-      body: "John, a multi-Michelin-starred chef, author and TV personality, leads our kitchen. For your event, John’s team will create a menu around your guests, the season and your budget, with produce from the region’s best butchers, fishmongers, growers and creameries.",
+      body: "John, a multi-Michelin-starred chef, author and TV personality, leads our kitchen. For your event, John’s team will create a menu around your guests and the season, with produce from the region’s best butchers, fishmongers, growers and creameries.",
       image: PHOTO.chef,
       features: [
         {
@@ -365,17 +400,17 @@ const config: ClientConfig = {
         {
           icon: "users",
           title: "The whole venue, just for you",
-          text: "Restaurant, bar and terrace for your guests only, from 8am to midnight.",
+          text: "Restaurant, bar and terrace for your guests only, from an early breakfast to a late finish.",
         },
         {
           icon: "sparkle",
           title: "Set up the way you need",
-          text: "Theatre, cabaret, boardroom or classroom for a conference, or long tables and a dance floor for a party.",
+          text: "Long tables and a dance floor for a party, or theatre, cabaret and boardroom layouts for business.",
         },
         {
           icon: "music",
-          title: "Ready to present",
-          text: "A screen up to 75 inches, HDMI, USB-C and wireless casting, two handheld microphones and fast WiFi throughout.",
+          title: "Music and entertainment",
+          text: "A pianist, DJ or band from our trusted suppliers, booked for you.",
         },
       ],
     },
@@ -388,111 +423,21 @@ const config: ClientConfig = {
           name: "The whole venue",
           capacity: "Up to 116 seated, 150 standing",
           description:
-            "Exclusive use of the restaurant, bar and terrace, from an early breakfast to a late finish. Room for a dance floor with up to 80 seated.",
+            "The restaurant, bar and terrace for your guests only, with room for a dance floor and views across the Cotswolds.",
           image: PHOTO.diningEvening,
-          // 2026 pack, "Guide Minimum Spend & Prevailing Rates": Monday to Wednesday.
-          pricesLabel: "Hire fee from, Monday to Wednesday",
-          prices: [
-            { when: "Breakfast", price: "£75" },
-            { when: "Lunch", price: "£475" },
-            { when: "Evening", price: "£950" },
-            { when: "Whole day", price: "£1,250" },
-          ],
-          priceNote:
-            "An evening is from £1,575 on a Thursday or Sunday and £2,500 on a Friday or Saturday, when a minimum spend on food and drink can apply too.",
         },
         {
           name: "Private Dining Room",
           capacity: "Up to 10 guests",
-          description:
-            "A private room for a dinner, a client lunch or a board meeting. For meetings it can be reserved between 8am and 12pm.",
+          description: "A private room for an intimate dinner, a client lunch or a board meeting.",
           image: PHOTO.privateDining,
         },
         {
           name: "The Afternoon Tea Lounge",
           capacity: "Up to 40 guests",
           description:
-            "For groups of more than 10 who don’t need the whole venue, we section off the Afternoon Tea Lounge and serve our banqueting menu.",
+            "For a group that doesn’t need the whole venue: a private section of the restaurant with our banqueting menu.",
           image: PHOTO.diningPiano,
-          priceNote: "Priced per guest from our banqueting menu, around £85 for three courses.",
-        },
-      ],
-    },
-
-    packages: {
-      tone: "paper",
-      title: "Food and drink",
-      intro:
-        "Guide prices from our 2026 menus. Menus change with the seasons and are tailored to your guests, budget and dietary needs.",
-      groups: [
-        {
-          id: "dining",
-          label: "Dining",
-          items: [
-            {
-              name: "Banqueting menu",
-              price: "£85",
-              unit: "per guest",
-              lines: ["Three courses, guide price", "Two courses also available", "2 January to 30 November"],
-            },
-            {
-              name: "Christmas banqueting",
-              price: "£75",
-              unit: "per guest",
-              lines: ["Three festive courses", "23 November to 24 December 2026", "Minimum 12 guests"],
-            },
-            {
-              name: "Canapés",
-              price: "From £5",
-              unit: "each",
-              lines: ["Five per guest recommended", "Bowl food and sharing menus too"],
-            },
-          ],
-        },
-        {
-          id: "daytime",
-          label: "Meetings and breakfasts",
-          items: [
-            {
-              name: "Delegate package",
-              price: "From £45",
-              unit: "per guest",
-              lines: ["Full or half day", "AV, arrival refreshments, lunch and an afternoon break", "Up to 150 delegates"],
-            },
-            {
-              name: "Breakfast of Champions",
-              price: "£27",
-              unit: "per guest",
-              lines: ["During the race meetings", "Breakfast and a drink"],
-            },
-          ],
-        },
-      ],
-      note: "Your food and drink are taken from your minimum spend, and anything left over goes behind the bar for your guests. A discretionary 10% service charge is added.",
-    },
-
-    extras: {
-      title: "Music and extras",
-      intro: "Choose from our trusted entertainers and we’ll book them for you, or bring your own.",
-      note: "Not included in the minimum spend. Any supplier you bring needs public liability insurance, sent to us four weeks before.",
-      groups: [
-        {
-          title: "Music",
-          rows: [
-            { name: "Pianist", detail: "Per hour", price: "£50" },
-            { name: "DJ", detail: "From", price: "£300" },
-            { name: "Function band", detail: "From", price: "£1,800" },
-          ],
-        },
-        {
-          title: "Extras",
-          rows: [
-            { name: "White linen", detail: "Per guest", price: "£10" },
-            { name: "Security", detail: "Per hour", price: "£65" },
-            { name: "AV beyond our standard kit", detail: "From", price: "£185" },
-            { name: "Crew or supplier meals", detail: "From, per person", price: "£35" },
-            { name: "Late finish", detail: "Supplement", price: "£600" },
-          ],
         },
       ],
     },
@@ -524,23 +469,23 @@ const config: ClientConfig = {
     // The first photo fills the big slot, so it must be a full-size one.
     gallery: {
       title: "A look inside",
-      images: [PHOTO.starryBar, PHOTO.banquetTable, PHOTO.banquetEvening, PHOTO.weddingGardens],
+      images: [PHOTO.rooftop, PHOTO.banquetTable, PHOTO.banquetEvening, PHOTO.weddingGardens],
     },
 
     howItWorks: {
-      title: "From enquiry to your event",
+      title: "How it works",
       steps: [
         {
-          title: "Answer six quick questions",
-          text: "About a minute. Your answers tell us which space and menus fit.",
+          title: "Tell us about your event",
+          text: "Four quick questions, about a minute.",
         },
         {
-          title: "We call you when it suits",
-          text: "At the day and time you picked, to check your date and talk through your plans.",
+          title: "Get your brochure",
+          text: "We’ll email our private events brochure: our spaces, menus and packages.",
         },
         {
-          title: "Visit and plan your menu",
-          text: "A 10% deposit secures your date. Then meet us on the rooftop to plan your layout and finalise your menu with our kitchen team.",
+          title: "Plan it with our events team",
+          text: "We’ll help with dates and menus, and show you round the rooftop.",
         },
       ],
     },
@@ -549,9 +494,9 @@ const config: ClientConfig = {
       title: "Before you book",
       items: [
         {
-          question: "Is there a hire fee or a minimum spend?",
+          question: "What’s in the brochure?",
           answer:
-            "Every exclusive booking has a hire fee based on the day and time, from £75 for a breakfast Monday to Wednesday to £4,100 for a whole Friday or Saturday. On busier days a minimum spend on food and drink applies as well. We’ll give you the figures for your date when we call.",
+            "Our event spaces, sample menus and packages, and how booking works, so you can see what suits your event before we talk.",
         },
         {
           question: "How many guests can you host?",
@@ -560,12 +505,7 @@ const config: ClientConfig = {
         },
         {
           question: "Can we see the venue first?",
-          answer: "Of course. We’ll arrange a visit when we call, so you can see the rooftop and the room set up.",
-        },
-        {
-          question: "How do we secure a date?",
-          answer:
-            "A 10% deposit confirms your booking. The balance of your minimum spend is due six weeks before, with pre-orders and final numbers two weeks before.",
+          answer: "Of course. Our events team will arrange a visit, so you can see the rooftop and the room set up.",
         },
         {
           question: "Can you cater for dietary needs?",
@@ -575,16 +515,12 @@ const config: ClientConfig = {
         {
           question: "Do you host conferences and corporate events?",
           answer:
-            "Yes, for up to 150. Delegate packages start from £45 a head with AV, arrival refreshments, lunch and an afternoon break, and we set the room theatre, cabaret, boardroom or classroom style. The Private Dining Room can be reserved for morning meetings of up to 10.",
+            "Yes, for up to 150, from breakfast meetings to conferences and client dinners, with the screens, microphones and WiFi to present. The Private Dining Room can be reserved for morning meetings of up to 10.",
         },
         {
           question: "Can we have music and dancing?",
           answer:
             "Yes. We can book a pianist, a DJ or a function band from our trusted suppliers, or you can bring your own. There’s room for a dance floor with up to 80 seated.",
-        },
-        {
-          question: "Is service included?",
-          answer: "A discretionary 10% service charge is added to the final bill.",
         },
       ],
     },
@@ -599,7 +535,7 @@ const config: ClientConfig = {
   seo: {
     title: "Private Hire in Cheltenham | The Nook On Five rooftop restaurant",
     description:
-      "Hire Cheltenham’s only rooftop restaurant for weddings, corporate events, birthdays and private dining. Up to 150 guests, menus by John Burton-Race. Check your date in about a minute.",
+      "Host an unforgettable private event at Cheltenham’s rooftop venue: weddings, corporate events, celebrations and private dining for up to 150 guests. Get our private events brochure.",
     // Paid-traffic page: keep it out of search so it doesn't compete with the
     // venue's own pages on thenookcheltenham.co.uk.
     noindex: true,

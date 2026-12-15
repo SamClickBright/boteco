@@ -296,6 +296,15 @@ export interface ClientConfig {
     mark?: InfoIcon;
     /** Small reassurance line under the funnel. */
     reassurance: string;
+    /**
+     * What the funnel gets the visitor, shown above the first question and on
+     * the buttons that lead back to it, e.g. "Get your private events brochure".
+     */
+    ctaTitle?: string;
+    /** One or two sentences under `ctaTitle` on the first question. */
+    ctaText?: string;
+    /** Short label for buttons that lead back to the funnel. Defaults to "Check availability". */
+    ctaButton?: string;
   };
 
   theme: {
@@ -351,9 +360,11 @@ export interface ClientConfig {
     /**
      * "cards": big photo cards, two per row (needs photos at least ~800px wide).
      * "rows": one option per row with a small thumbnail, for small photos.
+     * "tiles": three small photo tiles per row with the label underneath, so
+     * every occasion fits on a phone screen (every option needs a photo).
      * Defaults to "cards".
      */
-    eventLayout?: "cards" | "rows";
+    eventLayout?: "cards" | "rows" | "tiles";
     guestRanges: RangeOption[];
     timeframes: TimeframeOption[];
     /** Show an "I have a date" option that reveals a date picker. */
@@ -365,6 +376,11 @@ export interface ClientConfig {
       /** How many upcoming call days to offer. */
       daysToShow: number;
       slots: CallbackSlot[];
+      /**
+       * Drop the callback step: the contact step offers the time slots as an
+       * optional preference instead, and the day is sent as "any".
+       */
+      optional?: boolean;
     };
     qualification: QualificationRules;
     /**
@@ -375,6 +391,10 @@ export interface ClientConfig {
     outcomes: Record<LeadOutcome, OutcomeCopy>;
     /** Optional overrides for each question's title and subtitle. */
     stepCopy?: Partial<Record<FunnelStepId, { title: string; subtitle: string }>>;
+    /** Label of the final submit button. Defaults to "Check availability". */
+    submitLabel?: string;
+    /** A line on the thank-you page under the outcome copy, e.g. where the brochure went. */
+    thankYouNote?: string;
   };
 
   tracking: {

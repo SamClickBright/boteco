@@ -177,15 +177,17 @@ export function DesktopVisual({
             {children ?? (
               <>
                 {b.eyebrow ? (
-                  <p className="mb-4 flex items-center gap-2 text-[16px] font-bold text-panel-contrast">
+                  // Dropped on short laptop screens, where it would run into the logo.
+                  <p className="mb-4 flex items-center gap-2 text-[16px] font-bold text-panel-contrast [@media(max-height:760px)]:hidden">
                     <Mark config={config} width={17} height={17} className="text-panel-accent" />
                     {b.eyebrow}
                   </p>
                 ) : null}
-                <h1 className="max-w-[13ch] font-display text-[3.4rem] leading-[0.98] text-balance xl:text-[4.1rem]">
+                {/* Sized for a six-word headline: three lines, so it never climbs into the logo on a laptop. */}
+                <h1 className="max-w-[16ch] font-display text-[3.1rem] leading-[1] text-balance xl:text-[3.6rem] [@media(max-height:760px)]:text-[2.7rem]">
                   <Headline text={b.headline} />
                 </h1>
-                <p className="mt-5 max-w-[42ch] text-[18.5px] leading-relaxed text-panel-contrast/90 text-pretty">
+                <p className="mt-5 max-w-[42ch] text-[18.5px] leading-relaxed text-panel-contrast/90 text-pretty [@media(max-height:760px)]:mt-4 [@media(max-height:760px)]:text-[17px]">
                   {b.subheadline}
                 </p>
               </>
@@ -241,19 +243,22 @@ export function DesktopVisual({
 }
 
 /**
- * Mobile: the headline (and any highlighted fact) above the first question.
- * With `mobileHeroImage`, a wide photo strip sits above it, so someone arriving
- * from an ad sees the place before the first question.
+ * Mobile: the headline above the first question. With `mobileHeroImage` the
+ * headline sits on the photo, low down over a dark fade, so someone arriving
+ * from an ad sees the place and the promise in one screen and the first
+ * question starts straight after it.
  */
 export function MobileHero({ config }: { config: ClientConfig }) {
   const b = config.branding;
   const highlights = b.keyFacts?.filter((f) => f.highlight) ?? [];
   const photo = b.mobileHeroImage;
-  return (
-    <section className={cn("px-5 sm:px-8 lg:hidden", photo ? "pt-0" : "pt-5 sm:pt-10")}>
-      {photo ? (
-        // Full bleed: undo the section's side padding. 1px on desktop, where this is hidden.
-        <div className="relative -mx-5 mb-5 aspect-[2/1] overflow-hidden bg-surface sm:-mx-8 sm:mb-8 sm:aspect-[5/2]">
+
+  if (photo) {
+    return (
+      <section className="lg:hidden">
+        {/* A fixed height first: older Facebook and Instagram webviews ignore svh, and the photo would collapse. */}
+        <div className="relative h-[290px] overflow-hidden bg-panel supports-[height:1svh]:h-[clamp(250px,40svh,330px)]">
+          {/* 1px on desktop, where this is hidden. */}
           <Image
             src={photo.src}
             alt={photo.alt}
@@ -263,8 +268,26 @@ export function MobileHero({ config }: { config: ClientConfig }) {
             style={photo.position ? { objectPosition: photo.position } : undefined}
             className="object-cover"
           />
+          {/* Plain dark scrim first, for webviews without color-mix; the brand-green one where supported. */}
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.05)_0%,rgb(0_0_0/0.25)_30%,rgb(0_0_0/0.62)_62%,rgb(0_0_0/0.78)_100%)] supports-[color:color-mix(in_srgb,red_50%,blue)]:bg-[linear-gradient(to_bottom,rgb(0_0_0/0.05)_0%,rgb(0_0_0/0.2)_30%,color-mix(in_srgb,var(--c-panel)_80%,transparent)_62%,var(--c-panel)_100%)]"
+          />
+          <div className="absolute inset-x-0 bottom-0 px-4 pb-5 min-[400px]:px-5 sm:px-8 sm:pb-8">
+            <h1 className="font-display text-[1.95rem] leading-[1.04] text-panel-contrast text-balance min-[400px]:text-[2.2rem] sm:text-[3rem]">
+              <Headline text={b.headline} />
+            </h1>
+            <p className="mt-2 max-w-[40ch] text-[15px] leading-snug text-panel-contrast/90 text-pretty min-[400px]:text-[15.5px] sm:text-[17px]">
+              {b.subheadline}
+            </p>
+          </div>
         </div>
-      ) : null}
+      </section>
+    );
+  }
+
+  return (
+    <section className="px-5 pt-5 sm:px-8 sm:pt-10 lg:hidden">
       {b.eyebrow ? (
         <p className="flex items-center gap-2 text-[15.5px] font-bold text-ink">
           <Mark config={config} width={16} height={16} className="text-accent" />

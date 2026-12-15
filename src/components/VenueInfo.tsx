@@ -8,13 +8,13 @@ import { BackToFunnel, CallLink } from "./VenueActions";
 import { Facebook, Instagram, Mail, MapPin, Phone, Plus, Users } from "./icons";
 
 const wrap = "mx-auto w-full max-w-6xl px-5 sm:px-8";
-const h2 = "font-display text-[2.15rem] leading-[1.06] font-medium tracking-[-0.02em] text-balance sm:text-[2.9rem]";
+const h2 = "font-display text-[1.85rem] leading-[1.08] font-medium tracking-[-0.015em] text-balance sm:text-[2.6rem]";
 
 /**
- * Venue information below the funnel, in the order a planner asks: which
- * space fits and what it costs, what's included, food and drink, what the
- * night looks like, extras, FAQs, then how booking works (in the closing call
- * to action) and where to find us.
+ * Venue information below the funnel: what past hosts say first (proof right
+ * after the questions), then which space fits, the food, food and drink
+ * packages and a look inside when configured, FAQs, then how it works (in the
+ * closing call to action) and where to find us.
  * All content comes from `config.landing`; each block renders only if it's
  * configured.
  */
@@ -67,8 +67,40 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
         </section>
       ) : null}
 
+      {l.reviews?.items.length ? (
+        <section aria-labelledby="reviews-title" className="border-t border-line bg-surface py-12 sm:py-20">
+          <div className={wrap}>
+            <h2 id="reviews-title" className={`${h2} text-brand`}>
+              {l.reviews.title}
+            </h2>
+            {/* The first quote leads; the rest sit beside it, smaller, so it reads as one voice then a chorus. */}
+            <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+              {l.reviews.items.slice(0, 1).map((r) => (
+                <figure key={r.source} className="border-l-[3px] border-accent pl-6 sm:pl-8">
+                  <blockquote className="font-display text-[1.4rem] leading-[1.3] text-brand text-pretty sm:text-[2rem]">
+                    &ldquo;{r.quote}&rdquo;
+                  </blockquote>
+                  <figcaption className="mt-5 text-[17px] font-bold text-ink">{r.source}</figcaption>
+                </figure>
+              ))}
+              <div className="grid content-start gap-8">
+                {l.reviews.items.slice(1).map((r) => (
+                  <figure key={r.source} className="border-t border-line pt-6">
+                    <blockquote className="text-[18.5px] leading-relaxed text-ink text-pretty">&ldquo;{r.quote}&rdquo;</blockquote>
+                    <figcaption className="mt-3 text-[16px] font-bold text-brand">{r.source}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+            {l.reviews.note ? (
+              <p className="mt-8 max-w-[68ch] border-t border-line pt-5 text-[16.5px] leading-relaxed text-ink">{l.reviews.note}</p>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
       {l.spaces?.items.length ? (
-        <section id="spaces" className="border-t border-line bg-surface py-16 sm:py-24">
+        <section id="spaces" className="border-t border-line bg-surface py-12 sm:py-20">
           <div className={wrap}>
             <div className="max-w-2xl">
               <h2 className={`${h2} text-brand`}>{l.spaces.title}</h2>
@@ -77,7 +109,7 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
               ) : null}
             </div>
             <ul
-              className={`mt-12 grid gap-5 md:grid-cols-2 xl:gap-6 ${l.spaces.items.length === 3 ? "lg:grid-cols-3" : ""}`}
+              className={`mt-7 grid gap-4 md:grid-cols-2 xl:gap-6 ${l.spaces.items.length === 3 ? "lg:grid-cols-3" : ""}`}
             >
               {l.spaces.items.map((sp, i) => (
                 <li key={sp.name} className="flex flex-col overflow-hidden rounded-[18px] border border-line bg-canvas">
@@ -96,9 +128,9 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
                       {sp.capacity}
                     </p>
                   </div>
-                  <div className="flex flex-1 flex-col px-6 pt-6 pb-7 sm:px-8">
-                    <h3 className="font-display text-[2rem] leading-tight text-brand">{sp.name}</h3>
-                    <p className="mt-2 text-[17px] leading-relaxed text-ink text-pretty">{sp.description}</p>
+                  <div className="flex flex-1 flex-col px-5 pt-4 pb-5 sm:px-7 sm:pt-5 sm:pb-6">
+                    <h3 className="font-display text-[1.65rem] leading-tight text-brand">{sp.name}</h3>
+                    <p className="mt-1.5 text-[16.5px] leading-relaxed text-ink text-pretty">{sp.description}</p>
                     {sp.features?.length ? (
                       <p className="mt-3 text-[16px] leading-relaxed text-muted">{sp.features.join(", ")}</p>
                     ) : null}
@@ -140,10 +172,10 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
       ) : null}
 
       {l.about ? (
-        <section className="bg-canvas py-16 sm:py-24">
+        <section className="bg-canvas py-12 sm:py-20">
           {/* An arch sits on the text's baseline; a plain photo centres on it, so no empty block above. */}
           <div
-            className={`${wrap} grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20 ${arch ? "items-end" : "lg:items-center"}`}
+            className={`${wrap} grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20 ${arch ? "items-end" : "lg:items-center"}`}
           >
             {arch ? (
               <Arch className="mx-auto aspect-[4/5] w-full max-w-[380px] lg:mx-0 lg:max-w-none">
@@ -157,7 +189,7 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
                 />
               </Arch>
             ) : (
-              <div className="relative mx-auto aspect-[4/5] w-full max-w-[460px] overflow-hidden rounded-[20px] bg-surface lg:mx-0 lg:max-w-none">
+              <div className="relative mx-auto aspect-[4/3] w-full max-w-[460px] overflow-hidden rounded-[20px] bg-surface lg:mx-0 lg:aspect-[4/5] lg:max-w-none">
                 <Image
                   src={l.about.image.src}
                   alt={l.about.image.alt}
@@ -170,12 +202,12 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
             )}
             <div className="pb-2">
               <h2 className={`${h2} text-brand`}>{l.about.title}</h2>
-              <p className="mt-5 max-w-[60ch] text-[18.5px] leading-relaxed text-ink text-pretty">{l.about.body}</p>
-              <dl className="mt-10 grid gap-x-10 sm:grid-cols-2">
+              <p className="mt-4 max-w-[60ch] text-[17.5px] leading-relaxed text-ink text-pretty">{l.about.body}</p>
+              <dl className="mt-7 grid gap-x-10 sm:grid-cols-2">
                 {l.about.features.map((feat) => (
-                  <div key={feat.title} className="border-t border-line py-5">
-                    <dt className="text-[19px] font-bold text-brand">{feat.title}</dt>
-                    <dd className="mt-1.5 text-[17px] leading-relaxed text-ink">{feat.text}</dd>
+                  <div key={feat.title} className="border-t border-line py-4">
+                    <dt className="text-[17.5px] font-bold text-brand">{feat.title}</dt>
+                    <dd className="mt-1 text-[16.5px] leading-relaxed text-ink">{feat.text}</dd>
                   </div>
                 ))}
               </dl>
@@ -184,40 +216,8 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
         </section>
       ) : null}
 
-      {l.reviews?.items.length ? (
-        <section aria-labelledby="reviews-title" className="border-t border-line bg-surface py-16 sm:py-24">
-          <div className={wrap}>
-            <h2 id="reviews-title" className={`${h2} text-brand`}>
-              {l.reviews.title}
-            </h2>
-            {/* The first quote leads; the rest sit beside it, smaller, so it reads as one voice then a chorus. */}
-            <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
-              {l.reviews.items.slice(0, 1).map((r) => (
-                <figure key={r.source} className="border-l-[3px] border-accent pl-6 sm:pl-8">
-                  <blockquote className="font-display text-[1.55rem] leading-[1.28] text-brand text-pretty sm:text-[2.1rem]">
-                    &ldquo;{r.quote}&rdquo;
-                  </blockquote>
-                  <figcaption className="mt-5 text-[17px] font-bold text-ink">{r.source}</figcaption>
-                </figure>
-              ))}
-              <div className="grid content-start gap-8">
-                {l.reviews.items.slice(1).map((r) => (
-                  <figure key={r.source} className="border-t border-line pt-6">
-                    <blockquote className="text-[18.5px] leading-relaxed text-ink text-pretty">&ldquo;{r.quote}&rdquo;</blockquote>
-                    <figcaption className="mt-3 text-[16px] font-bold text-brand">{r.source}</figcaption>
-                  </figure>
-                ))}
-              </div>
-            </div>
-            {l.reviews.note ? (
-              <p className="mt-12 max-w-[68ch] border-t border-line pt-6 text-[17px] leading-relaxed text-ink">{l.reviews.note}</p>
-            ) : null}
-          </div>
-        </section>
-      ) : null}
-
       {l.packages?.groups.length ? (
-        <section className={`${l.packages.tone === "paper" ? "tone-paper" : "border-t border-line bg-canvas"} py-16 sm:py-24`}>
+        <section className={`${l.packages.tone === "paper" ? "tone-paper" : "border-t border-line bg-canvas"} py-12 sm:py-20`}>
           <div className={wrap}>
             <div className="max-w-2xl">
               <h2 className={`${h2} text-brand`}>{l.packages.title}</h2>
@@ -234,14 +234,14 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
       ) : null}
 
       {l.gallery?.images.length ? (
-        <section className="border-t border-line bg-canvas py-16 sm:py-24">
+        <section className="border-t border-line bg-canvas py-12 sm:py-20">
           <div className={wrap}>
             <h2 className={`${h2} text-brand`}>{l.gallery.title}</h2>
             {/*
               The first photo gets the big slot; the rest are small portrait tiles,
               so 640px Instagram photos never stretch to full width and go soft.
             */}
-            <div className="mt-10 grid grid-cols-3 gap-3 sm:gap-4 lg:h-[480px] lg:grid-cols-[1.7fr_1fr_1fr_1fr]">
+            <div className="mt-7 grid grid-cols-3 gap-2 sm:gap-4 lg:h-[480px] lg:grid-cols-[1.7fr_1fr_1fr_1fr]">
               {l.gallery.images.slice(0, 4).map((img, i) => (
                 <div
                   key={img.src}
@@ -268,7 +268,7 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
       ) : null}
 
       {l.extras?.groups.length ? (
-        <section className="border-t border-line bg-surface py-16 sm:py-24">
+        <section className="border-t border-line bg-surface py-12 sm:py-20">
           <div className={`${wrap} grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16`}>
             <div>
               <h2 className={`${h2} text-brand`}>{l.extras.title}</h2>
@@ -303,17 +303,17 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
       ) : null}
 
       {l.faqs?.items.length ? (
-        <section className="border-t border-line bg-canvas py-16 sm:py-24">
-          <div className={`${wrap} grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20`}>
+        <section className="border-t border-line bg-canvas py-12 sm:py-20">
+          <div className={`${wrap} grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20`}>
             <h2 className={`${h2} text-brand`}>{l.faqs.title}</h2>
             <div className="border-b border-line">
               {l.faqs.items.map((item) => (
                 <details key={item.question} className="group border-t border-line">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[19px] font-bold text-brand [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-[17.5px] font-bold text-brand [&::-webkit-details-marker]:hidden">
                     {item.question}
                     <Plus className="shrink-0 text-brand transition-transform duration-300 group-open:rotate-45" />
                   </summary>
-                  <p className="max-w-[62ch] pb-6 text-[17px] leading-relaxed text-ink">{item.answer}</p>
+                  <p className="max-w-[62ch] pb-5 text-[16.5px] leading-relaxed text-ink">{item.answer}</p>
                 </details>
               ))}
             </div>
@@ -322,12 +322,12 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
       ) : null}
 
       <section id="final-cta" className="bg-panel py-16 text-panel-contrast sm:py-24">
-        <div className={`${wrap} grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-20`}>
+        <div className={`${wrap} grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-20`}>
           <div>
-            <h2 className={h2}>Check availability for your date</h2>
+            <h2 className={h2}>{config.branding.ctaTitle ?? "Check availability for your date"}</h2>
             {/* What happens after the questions, said once, right next to the button that starts it. */}
             {l.howItWorks?.steps.length ? (
-              <ol aria-label={l.howItWorks.title} className="mt-7 max-w-[56ch] space-y-5">
+              <ol aria-label={l.howItWorks.title} className="mt-6 max-w-[56ch] space-y-4">
                 {l.howItWorks.steps.map((s, i) => (
                   <li key={s.title} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3">
                     <span aria-hidden className="tabular font-display text-[1.45rem] leading-[1.15] text-panel-accent">
@@ -349,9 +349,10 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
               <BackToFunnel
                 venue={venue}
                 location="footer_cta"
-                className="btn-primary inline-flex h-14 items-center justify-center rounded-full px-8 text-[18px] font-bold transition-colors"
+                // On the panel: btn-primary is the panel's own green here and would vanish.
+                className="btn-light inline-flex h-14 items-center justify-center rounded-full px-8 text-[18px] font-bold transition-colors"
               >
-                Check availability
+                {config.branding.ctaButton ?? "Check availability"}
               </BackToFunnel>
               <CallLink
                 href={`tel:${c.phoneHref}`}

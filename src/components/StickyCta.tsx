@@ -96,7 +96,7 @@ export function StickyCta({ config }: { config: ClientConfig }) {
           location="sticky_bar"
           className="btn-primary inline-flex h-14 flex-1 items-center justify-center rounded-full px-7 text-[18px] font-bold transition-colors lg:h-12 lg:flex-none"
         >
-          {left ? "Finish your enquiry" : "Check availability"}
+          {left ? "Finish your enquiry" : (config.branding.ctaButton ?? "Check availability")}
         </BackToFunnel>
       </div>
     </div>

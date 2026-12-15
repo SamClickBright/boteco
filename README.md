@@ -5,8 +5,10 @@ A reusable, multi-step enquiry funnel for venues. One question per screen, photo
 **Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Vercel. No CMS, no database.
 
 ```
-Event type → Guests → Date / timeframe → Budget → Callback day & time → Name, email, phone → Thank-you
+Event type → Guests → Date / timeframe → Budget → Name, email, phone (+ optional call time) → Thank-you
 ```
+
+**The Nook, brochure funnel (Dec 2026).** The page offers the private events brochure: no prices, minimum spends or package costs on the page, budget asked inside the funnel, under £1,000 still sent to the table-booking screen. The callback day step is off (`funnel.callback.optional`), so GHL gets `callback_day: "Any day"` and a call time from the contact step (default `Any time`). The brochure itself is emailed by the GHL workflow (first enquiry only, see GoHighLevel setup). The version before this is tagged `backup/pre-brochure-redesign`: `git checkout backup/pre-brochure-redesign -- .` restores it.
 
 ---
 
@@ -49,14 +51,14 @@ The build fails with a clear message if a config is wrong (duplicate ids, bad co
 | --- | --- |
 | Venue | name, location, timezone, currency, website, privacy policy (optional: without one, the built-in `/privacy` notice is used) |
 | Contact | phone (display + E.164), email, address, socials |
-| Branding | light/dark logo, favicon, hero image, eyebrow, headline (`*words*` render in accent italics), subheadline, trust points, reassurance line, optional key facts (statement-style panel instead of the arched photo) and panel background photo |
+| Branding | light/dark logo, favicon, hero image, optional full-bleed `mobileHeroImage`, eyebrow, headline (`*words*` render in accent italics), subheadline, trust points, reassurance line, optional key facts (statement-style panel instead of the arched photo) and panel background photo. Optional `ctaTitle` (title over the first question and the closing section), `ctaText` (line under the first answers) and `ctaButton` (label of the buttons that return to the questions) |
 | Theme | 10 colour tokens (+ optional panel / danger colours), display + body font (pick from `src/lib/fonts.ts`), light or dark mode, arched or rounded photo frames |
-| Funnel | event types (with photos, as big cards or thumbnail rows), guest ranges, timeframes, exact-date toggle, budget ranges, callback days/slots, optional per-step titles |
+| Funnel | event types (with photos, as big cards, thumbnail rows or a 3-up photo grid: `eventLayout: "tiles"`), guest ranges, timeframes, exact-date toggle, budget ranges, callback days/slots (`callback.optional` drops the day step and makes the time a choice on the contact step), `submitLabel`, `thankYouNote`, optional per-step titles |
 | Qualification | min guests, capacity, min budget, outcome for each rule, short-notice days. Event types can override min/max guests and min budget |
 | Outcome copy | headline + body for each outcome (`{firstName}` placeholder) |
 | Landing info | stats, trust badges, spaces with prices, about + features, package menus (tabs, optionally on a light "paper" band), entertainment price lists, gallery, how it works, FAQs, location. Shown below the funnel; each block is optional |
 | Colour roles | `theme.colors.action` is the one colour for buttons, picked answers and progress, so the next step always stands out. `theme.colors.paper` is the palette for `tone: "paper"` sections |
-| Way back to the questions | Once a visitor scrolls past the funnel, a "Check availability" bar follows them (bottom on phones, top on desktop) until the closing call to action |
+| Way back to the questions | Once a visitor scrolls past the funnel, a bar with `branding.ctaButton` ("Check availability" by default) follows them (bottom on phones, top on desktop) until the closing call to action |
 | Hard stop | `funnel.exit`: when the answers so far score `not_suitable`, the visitor sees this screen (alternatives + "Change my answer") instead of the next question. Nothing is sent to the CRM. Leave it out to let every enquiry through |
 | Tracking | GTM id + optional first-party origin, Meta Pixel id, Consent Mode default, which outcomes count as conversions, hashed contact data for CAPI |
 | SEO | title, description, noindex |
@@ -156,7 +158,7 @@ Conversion events fire once per enquiry: refreshing or revisiting `/thank-you` d
 
 ### Meta
 
-- **Pixel:** set `tracking.metaPixelId` only if the pixel isn't already in GTM, otherwise events double-count. The funnel fires `PageView`, a custom `FunnelStart`, and `Lead` (conversion outcomes only).
+- **Pixel:** set `tracking.metaPixelId` only if the pixel isn't already in GTM, otherwise events double-count. The funnel fires `PageView`, a custom `FunnelStart`, and `Lead` (conversion outcomes only), and only through its own pixel: `metaEvent()` does nothing unless that pixel loaded (`window.__phfOwnPixel`). With the pixel in GTM (The Nook), the site never calls `fbq` itself, so GTM's Lead tag on `generate_lead` is the only browser Lead.
 - **Conversions API:** set `META_CAPI_ACCESS_TOKEN` (and `META_PIXEL_ID` if the pixel id isn't in the config). The API route sends a server-side `Lead` after the response, using the same `event_id` as the browser so Meta counts it once. Email, phone and name are SHA-256 hashed on the server before sending. Turn that off with `tracking.capiSendHashedContact: false` if the venue's privacy policy doesn't cover it.
 - If the pixel runs in GTM, add `{{DLV - event_id}}` as the **Event ID** on the GTM Lead tag (triggered by `generate_lead`) so dedup still works.
 - Use `META_CAPI_TEST_EVENT_CODE` to watch events arrive in Events Manager → Test events, then remove it.

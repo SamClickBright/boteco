@@ -228,14 +228,16 @@ export function DesktopVisual({
             <MapPin width={16} height={16} />
             {config.venue.location}
           </span>
-          <a
-            href={`tel:${config.contact.phoneHref}`}
-            onClick={() => pushEvent("click_to_call", { venue: config.id, location: "side_panel" })}
-            className="tabular inline-flex items-center gap-2 transition-colors hover:text-panel-contrast"
-          >
-            <Phone width={16} height={16} />
-            {config.contact.phone}
-          </a>
+          {config.contact.hidePhone ? null : (
+            <a
+              href={`tel:${config.contact.phoneHref}`}
+              onClick={() => pushEvent("click_to_call", { venue: config.id, location: "side_panel" })}
+              className="tabular inline-flex items-center gap-2 transition-colors hover:text-panel-contrast"
+            >
+              <Phone width={16} height={16} />
+              {config.contact.phone}
+            </a>
+          )}
         </div>
       </div>
     </aside>
@@ -254,33 +256,35 @@ export function MobileHero({ config }: { config: ClientConfig }) {
   const photo = b.mobileHeroImage;
 
   if (photo) {
+    // A short band, not a tall hero: the logo, the headline and one line, so
+    // question 1 and its photo cards fill the rest of the first screen.
     return (
-      <section className="lg:hidden">
-        {/* A fixed height first: older Facebook and Instagram webviews ignore svh, and the photo would collapse. */}
-        <div className="relative h-[290px] overflow-hidden bg-panel supports-[height:1svh]:h-[clamp(250px,40svh,330px)]">
-          {/* 1px on desktop, where this is hidden. */}
-          <Image
-            src={photo.src}
-            alt={photo.alt}
-            fill
-            preload
-            sizes="(min-width: 1024px) 1px, 100vw"
-            style={photo.position ? { objectPosition: photo.position } : undefined}
-            className="object-cover"
-          />
-          {/* Plain dark scrim first, for webviews without color-mix; the brand-green one where supported. */}
-          <div
-            aria-hidden
-            className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.05)_0%,rgb(0_0_0/0.25)_30%,rgb(0_0_0/0.62)_62%,rgb(0_0_0/0.78)_100%)] supports-[color:color-mix(in_srgb,red_50%,blue)]:bg-[linear-gradient(to_bottom,rgb(0_0_0/0.05)_0%,rgb(0_0_0/0.2)_30%,color-mix(in_srgb,var(--c-panel)_80%,transparent)_62%,var(--c-panel)_100%)]"
-          />
-          <div className="absolute inset-x-0 bottom-0 px-4 pb-5 min-[400px]:px-5 sm:px-8 sm:pb-8">
-            <h1 className="font-display text-[1.95rem] leading-[1.04] text-panel-contrast text-balance min-[400px]:text-[2.2rem] sm:text-[3rem]">
-              <Headline text={b.headline} />
-            </h1>
-            <p className="mt-2 max-w-[40ch] text-[15px] leading-snug text-panel-contrast/90 text-pretty min-[400px]:text-[15.5px] sm:text-[17px]">
-              {b.subheadline}
-            </p>
-          </div>
+      <section className="relative overflow-hidden bg-panel lg:hidden">
+        {/* 1px on desktop, where this is hidden. */}
+        <Image
+          src={photo.src}
+          alt={photo.alt}
+          fill
+          preload
+          sizes="(min-width: 1024px) 1px, 100vw"
+          style={photo.position ? { objectPosition: photo.position } : undefined}
+          className="object-cover"
+        />
+        {/* Plain dark scrim first, for webviews without color-mix; the brand-green one where supported. */}
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.45)_0%,rgb(0_0_0/0.55)_45%,rgb(0_0_0/0.78)_100%)] supports-[color:color-mix(in_srgb,red_50%,blue)]:bg-[linear-gradient(to_bottom,rgb(0_0_0/0.42)_0%,color-mix(in_srgb,var(--c-panel)_62%,transparent)_50%,color-mix(in_srgb,var(--c-panel)_92%,transparent)_100%)]"
+        />
+        <div className="relative px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-4 min-[400px]:px-5 sm:px-8 sm:pb-8">
+          <a href={config.venue.websiteUrl} aria-label={`${config.venue.name} website`} className="inline-block">
+            <Logo config={config} variant="light" className="h-9 w-auto" preload />
+          </a>
+          <h1 className="mt-2.5 font-display text-[1.7rem] leading-[1.05] text-panel-contrast text-balance min-[360px]:text-[1.9rem] min-[400px]:text-[2.05rem] sm:text-[2.8rem]">
+            <Headline text={b.headline} />
+          </h1>
+          <p className="mt-1.5 text-[15.5px] leading-snug font-semibold text-panel-contrast/90 text-pretty min-[400px]:text-[16px] sm:text-[17px]">
+            {b.heroOffer ?? b.subheadline}
+          </p>
         </div>
       </section>
     );

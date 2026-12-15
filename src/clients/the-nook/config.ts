@@ -145,6 +145,8 @@ const config: ClientConfig = {
   contact: {
     phone: "01242 650948",
     phoneHref: "+441242650948",
+    // Dec 2026: no call buttons, so ad traffic enquires through the funnel.
+    hidePhone: true,
     email: "bookings@thenookcheltenham.co.uk",
     address: "The Quadrangle, Imperial Square, Cheltenham GL50 1PZ",
     instagramUrl: "https://www.instagram.com/thenookcheltenham/",
@@ -164,6 +166,7 @@ const config: ClientConfig = {
     subheadline:
       "Host an unforgettable private event at Cheltenham’s spectacular rooftop venue, combining panoramic views, exceptional dining and bespoke hospitality.",
     ctaTitle: "Get Your Private Events Brochure",
+    heroOffer: "Get our private events brochure in under a minute.",
     ctaButton: "Get your brochure",
     ctaText:
       "Discover our stunning event spaces, bespoke packages and availability. Tell us a little about your event and our dedicated events team will help you find the perfect option.",

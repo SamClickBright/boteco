@@ -354,14 +354,16 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
               >
                 {config.branding.ctaButton ?? "Check availability"}
               </BackToFunnel>
-              <CallLink
-                href={`tel:${c.phoneHref}`}
-                venue={venue}
-                location="footer_cta"
-                className="tabular inline-flex h-14 items-center justify-center gap-2 rounded-full border border-white/35 px-7 text-[17px] font-bold transition-colors hover:border-white/70"
-              >
-                <Phone width={18} height={18} /> Call {c.phone}
-              </CallLink>
+              {c.hidePhone ? null : (
+                <CallLink
+                  href={`tel:${c.phoneHref}`}
+                  venue={venue}
+                  location="footer_cta"
+                  className="tabular inline-flex h-14 items-center justify-center gap-2 rounded-full border border-white/35 px-7 text-[17px] font-bold transition-colors hover:border-white/70"
+                >
+                  <Phone width={18} height={18} /> Call {c.phone}
+                </CallLink>
+              )}
             </div>
           </div>
 
@@ -391,12 +393,14 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
                   </span>
                 </li>
               ) : null}
-              <li className="flex gap-3">
-                <Phone className="mt-0.5 shrink-0 text-panel-accent" />
-                <CallLink href={`tel:${c.phoneHref}`} venue={venue} location="visit_card" className="tabular hover:underline">
-                  {c.phone}
-                </CallLink>
-              </li>
+              {c.hidePhone ? null : (
+                <li className="flex gap-3">
+                  <Phone className="mt-0.5 shrink-0 text-panel-accent" />
+                  <CallLink href={`tel:${c.phoneHref}`} venue={venue} location="visit_card" className="tabular hover:underline">
+                    {c.phone}
+                  </CallLink>
+                </li>
+              )}
               <li className="flex gap-3">
                 <Mail className="mt-0.5 shrink-0 text-panel-accent" />
                 <a href={`mailto:${c.email}`} className="break-all hover:underline">

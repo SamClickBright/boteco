@@ -122,8 +122,9 @@ export function ImageChoice({
 }
 
 /**
- * Compact photo tile, three to a row on phones: the photo says what the
- * occasion is, the label underneath stays readable on any photo.
+ * Big photo card, two to a row on phones, with the label on the photo. On
+ * phones the height follows the screen so all three rows of six fit on the
+ * first screen under the photo band; desktop uses a fixed shape.
  */
 export function PhotoTile({
   label,
@@ -141,27 +142,34 @@ export function PhotoTile({
   return (
     <label
       className={cn(
-        "group flex cursor-pointer select-none flex-col overflow-hidden rounded-[14px] border transition-[border-color,background-color,box-shadow] duration-200",
-        frame(checked),
+        "group relative block cursor-pointer select-none overflow-hidden rounded-2xl bg-panel transition-shadow duration-200",
+        // A fixed height first: older Facebook and Instagram webviews ignore svh.
+        "max-lg:h-[132px] max-lg:supports-[height:1svh]:h-[clamp(100px,calc((100svh_-_282px)/3),190px)] lg:aspect-[4/3]",
+        checked
+          ? "shadow-[0_0_0_3px_var(--c-canvas),0_0_0_6px_var(--c-action)]"
+          : "shadow-[0_1px_2px_rgb(0_0_0/0.12),0_4px_14px_-4px_rgb(0_0_0/0.18)]",
         focusRing,
       )}
     >
       <input type="radio" name={name} value={value} checked={checked} className="sr-only" {...radioHandlers(base)} />
-      <span className="relative block aspect-[5/4] overflow-hidden bg-accent-soft/40">
-        <Image
-          src={image.src}
-          alt=""
-          fill
-          sizes={sizes}
-          loading={eager ? "eager" : "lazy"}
-          style={image.position ? { objectPosition: image.position } : undefined}
-          className="object-cover transition-transform duration-500 ease-out-soft group-hover:scale-[1.03]"
-        />
-        <span className="absolute top-1.5 right-1.5">
-          <Marker checked={checked} onPhoto small />
-        </span>
+      <Image
+        src={image.src}
+        alt=""
+        fill
+        sizes={sizes}
+        loading={eager ? "eager" : "lazy"}
+        style={image.position ? { objectPosition: image.position } : undefined}
+        className="object-cover transition-transform duration-500 ease-out-soft group-hover:scale-[1.04]"
+      />
+      {/* Dark at the foot so the white label reads on any photo. */}
+      <span
+        aria-hidden
+        className="absolute inset-0 bg-[linear-gradient(to_top,rgb(0_0_0/0.82)_0%,rgb(0_0_0/0.5)_34%,rgb(0_0_0/0)_62%)]"
+      />
+      <span className="absolute top-2 right-2">
+        <Marker checked={checked} onPhoto />
       </span>
-      <span className="flex min-h-[3rem] items-center px-2 py-1.5 text-[14.5px] leading-[1.2] font-bold text-brand min-[400px]:text-[15.5px] sm:px-3 sm:text-[16.5px]">
+      <span className="absolute inset-x-0 bottom-0 px-3 pb-2.5 text-[17px] leading-[1.15] font-bold text-white text-balance min-[400px]:text-[18px] lg:text-[17px]">
         {label}
       </span>
     </label>
@@ -180,7 +188,7 @@ export function PillChoice({
   return (
     <label
       className={cn(
-        "group relative flex min-h-[54px] cursor-pointer select-none items-center gap-2.5 rounded-[12px] border px-3.5 py-2 text-left transition-[border-color,background-color,box-shadow] duration-200",
+        "group relative flex min-h-[62px] cursor-pointer select-none items-center gap-3 rounded-[14px] border px-4 py-2.5 text-left transition-[border-color,background-color,box-shadow] duration-200",
         frame(checked),
         focusRing,
         className,
@@ -189,10 +197,10 @@ export function PillChoice({
       <input type="radio" name={name} value={value} checked={checked} className="sr-only" {...radioHandlers(base)} />
       {leading}
       <span className="min-w-0 flex-1">
-        <span className="block text-[16px] leading-snug font-bold text-brand min-[400px]:text-[16.5px]">{label}</span>
-        {sub ? <span className="block text-[14px] leading-snug text-muted">{sub}</span> : null}
+        <span className="block text-[17px] leading-snug font-bold text-brand min-[400px]:text-[18px]">{label}</span>
+        {sub ? <span className="block text-[14.5px] leading-snug text-muted">{sub}</span> : null}
       </span>
-      <Marker checked={checked} small />
+      <Marker checked={checked} />
     </label>
   );
 }

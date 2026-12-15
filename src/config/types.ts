@@ -255,6 +255,12 @@ export interface ClientConfig {
     phone: string;
     /** E.164 for tel: links, e.g. "+441792981444". */
     phoneHref: string;
+    /**
+     * Hide the call buttons and the number everywhere before an enquiry is
+     * sent, so visitors enquire through the funnel. The number stays on the
+     * thank-you page, in the "couldn't send" error and on the privacy page.
+     */
+    hidePhone?: boolean;
     email: string;
     address?: string;
     instagramUrl?: string;
@@ -301,8 +307,14 @@ export interface ClientConfig {
      * the buttons that lead back to it, e.g. "Get your private events brochure".
      */
     ctaTitle?: string;
-    /** One or two sentences under `ctaTitle` on the first question. */
+    /** One or two sentences under `ctaTitle` on the first question (desktop only). */
     ctaText?: string;
+    /**
+     * One short line under the headline in the phone photo band, in place of
+     * the subheadline, `ctaTitle` and `ctaText`, so question 1 starts high up
+     * the screen, e.g. "Get our private events brochure in under a minute."
+     */
+    heroOffer?: string;
     /** Short label for buttons that lead back to the funnel. Defaults to "Check availability". */
     ctaButton?: string;
   };

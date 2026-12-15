@@ -498,7 +498,7 @@ export function Funnel({ config }: { config: ClientConfig }) {
     content = (
       <fieldset>
         <legend className="sr-only">{copy.event.title}</legend>
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3 lg:gap-3">
           {withImages.map((e) => (
             <PhotoTile
               key={e.id}
@@ -509,7 +509,7 @@ export function Funnel({ config }: { config: ClientConfig }) {
               checked={answers.eventType === e.id}
               label={e.label}
               image={e.image!}
-              sizes="(min-width: 1024px) 190px, (min-width: 640px) 200px, 33vw"
+              sizes="(min-width: 1024px) 200px, 50vw"
               onPick={(v, adv) => pick("eventType", v, adv)}
             />
           ))}
@@ -900,6 +900,7 @@ export function Funnel({ config }: { config: ClientConfig }) {
   const b = config.branding;
   // The first question sits under the offer ("Get your brochure"), so the offer is the heading there.
   const offerFirst = step === 0 && Boolean(b.ctaTitle);
+  const bandHasLogo = step === 0 && !exit && Boolean(b.mobileHeroImage);
 
   // Continue only appears when it does something: after a keyboard pick, on
   // a step answered earlier, or once a date is chosen. A tap moves on by itself.
@@ -917,16 +918,19 @@ export function Funnel({ config }: { config: ClientConfig }) {
         data-steps={STEPS.length}
         className="relative flex min-h-dvh flex-col overflow-x-clip"
       >
-        <MobileHeader config={config} />
+        {/* On question 1 the phone photo band carries the logo, so no header bar above it. */}
+        {bandHasLogo ? null : <MobileHeader config={config} />}
 
         <header className="hidden items-center justify-end px-14 pt-9 lg:flex xl:px-20">
-          <a
-            href={`tel:${config.contact.phoneHref}`}
-            onClick={() => pushEvent("click_to_call", { venue: config.id, location: "header" })}
-            className="tabular inline-flex items-center gap-2 text-[16px] font-bold text-brand underline-offset-4 hover:underline"
-          >
-            <Phone width={17} height={17} /> {config.contact.phone}
-          </a>
+          {config.contact.hidePhone ? null : (
+            <a
+              href={`tel:${config.contact.phoneHref}`}
+              onClick={() => pushEvent("click_to_call", { venue: config.id, location: "header" })}
+              className="tabular inline-flex items-center gap-2 text-[16px] font-bold text-brand underline-offset-4 hover:underline"
+            >
+              <Phone width={17} height={17} /> {config.contact.phone}
+            </a>
+          )}
         </header>
 
         <div className="resume-hide">
@@ -955,8 +959,9 @@ export function Funnel({ config }: { config: ClientConfig }) {
               />
             ) : (
             <>
-            <div className="flex h-10 items-center gap-3">
-              {step > 0 ? (
+            {/* No progress on question 1: "1 of 5" reads as work before anything is picked. */}
+            {step > 0 ? (
+              <div className="flex h-10 items-center gap-3">
                 <button
                   type="button"
                   onClick={back}
@@ -966,25 +971,28 @@ export function Funnel({ config }: { config: ClientConfig }) {
                   <ArrowLeft width={18} height={18} />
                   Back
                 </button>
-              ) : null}
-              <p className="tabular shrink-0 text-[14.5px] font-bold text-muted">
-                <span className="text-brand">{step + 1}</span> of {STEPS.length}
-              </p>
-              <ProgressBar current={step} total={STEPS.length} currentDone={canContinue && !isContact} />
-            </div>
+                <p className="tabular shrink-0 text-[14.5px] font-bold text-muted">
+                  <span className="text-brand">{step + 1}</span> of {STEPS.length}
+                </p>
+                <ProgressBar current={step} total={STEPS.length} currentDone={canContinue && !isContact} />
+              </div>
+            ) : null}
 
             <div key={step} className={direction === "forward" ? "animate-step-in" : "animate-step-back"}>
-              <div className="mt-3 mb-4 sm:mt-5 sm:mb-6">
+              <div className={cn(step === 0 ? "mb-3 lg:mt-2 lg:mb-5" : "mt-3 mb-4 sm:mt-5 sm:mb-6")}>
                 {offerFirst ? (
                   <>
+                    {/* Phones have the offer in the photo band above; desktop shows it here. */}
+                    <p className="hidden font-display text-[2.3rem] leading-[1.12] text-brand text-balance lg:mb-2 lg:block">
+                      {b.ctaTitle}
+                    </p>
                     <h2
                       ref={headingRef}
                       tabIndex={-1}
-                      className="font-display text-[1.55rem] leading-[1.12] text-brand text-balance outline-none min-[400px]:text-[1.7rem] sm:text-[2.3rem]"
+                      className="text-[21px] leading-tight font-bold text-ink outline-none min-[400px]:text-[22px] lg:text-[19px]"
                     >
-                      {b.ctaTitle}
+                      {heading.title}
                     </h2>
-                    <p className="mt-2 text-[17px] font-bold text-ink sm:text-[18px]">{heading.title}</p>
                   </>
                 ) : (
                   <>
@@ -1020,7 +1028,7 @@ export function Funnel({ config }: { config: ClientConfig }) {
               ) : null}
 
               {offerFirst && b.ctaText ? (
-                <p className="mt-5 max-w-[56ch] text-[15px] leading-relaxed text-muted text-pretty sm:text-[16px]">
+                <p className="mt-5 hidden max-w-[56ch] text-[16px] leading-relaxed text-muted text-pretty lg:block">
                   {b.ctaText}
                 </p>
               ) : null}
@@ -1090,13 +1098,15 @@ function ExitScreen({
         >
           <ArrowLeft width={17} height={17} /> Change my answer
         </button>
-        <a
-          href={`tel:${config.contact.phoneHref}`}
-          onClick={() => pushEvent("click_to_call", { venue: config.id, location: "exit" })}
-          className="tabular inline-flex items-center gap-2 text-muted underline-offset-4 hover:text-ink hover:underline"
-        >
-          <Phone width={16} height={16} /> Or call {config.contact.phone}
-        </a>
+        {config.contact.hidePhone ? null : (
+          <a
+            href={`tel:${config.contact.phoneHref}`}
+            onClick={() => pushEvent("click_to_call", { venue: config.id, location: "exit" })}
+            className="tabular inline-flex items-center gap-2 text-muted underline-offset-4 hover:text-ink hover:underline"
+          >
+            <Phone width={16} height={16} /> Or call {config.contact.phone}
+          </a>
+        )}
       </div>
     </div>
   );
@@ -1108,14 +1118,16 @@ function MobileHeader({ config }: { config: ClientConfig }) {
       <a href={config.venue.websiteUrl} aria-label={`${config.venue.name} website`}>
         <Logo config={config} variant="dark" className="h-[44px]" preload />
       </a>
-      <a
-        href={`tel:${config.contact.phoneHref}`}
-        onClick={() => pushEvent("click_to_call", { venue: config.id, location: "mobile_header" })}
-        className="inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-[15.5px] font-bold whitespace-nowrap text-brand"
-      >
-        <Phone width={16} height={16} />
-        Call us
-      </a>
+      {config.contact.hidePhone ? null : (
+        <a
+          href={`tel:${config.contact.phoneHref}`}
+          onClick={() => pushEvent("click_to_call", { venue: config.id, location: "mobile_header" })}
+          className="inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-[15.5px] font-bold whitespace-nowrap text-brand"
+        >
+          <Phone width={16} height={16} />
+          Call us
+        </a>
+      )}
     </header>
   );
 }

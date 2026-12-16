@@ -3,49 +3,33 @@ import type { ClientConfig, ImageAsset } from "@/config/types";
 /**
  * Boteco Do Brasil, 62 Trongate, Merchant City, Glasgow G1 5EP. A Brazilian
  * bar, restaurant and late-night Latin club, open every day until 3am.
- * Owner and director: Luigi Aseni.
  *
  * Edit this file to change copy, images, colours, thresholds and contact
  * details. Secrets (GHL webhook URL, Meta CAPI token) go in env vars, never here.
+ * This repo is public: keep the venue's pricing and deal terms out of it.
  *
- * Sources: the onboarding checklist (Google Doc "Boteco De Brasil — Onboarding
- * Call Checklist"), the sales call (9 Dec 2026) and onboarding call (10 Dec
- * 2026) with Luigi, and botecodobrasil.com.
+ * THE OFFER: free hire of the back area (60 comfortable covers) for up to 4
+ * hours, Monday to Friday; Friday finishes by 10pm, before the club night.
+ * Saturday daytime (11am to 4pm) only now and then; no Saturday nights. A
+ * minimum spend on food and drink applies and a deposit holds the date; the
+ * figures are in ClickBright's onboarding notes and are only discussed on the
+ * call. No prices on the page.
  *
- * THE OFFER (from the onboarding call):
- * - Free hire of the back area: half the venue, 60 comfortable covers, for up
- *   to 4 hours (e.g. 6pm to 10pm). Monday to Friday; Friday finishes by 10pm
- *   because the club night starts charging at 11pm. Saturday 11am to 4pm only,
- *   with very little flexibility (Celtic match-day crowds). No Saturday nights.
- * - A minimum spend applies (£2,000, with flexibility Monday to Wednesday) but
- *   Luigi said keep it "in the back of mind, don't push too hard". Minimum
- *   30 guests, also not pushed. So the page says "no hire fee, a minimum spend
- *   on food and drink" without a figure, and nothing is turned away.
- * - £300 deposit at the viewing, redeemable on the bill (the rep pre-frames it
- *   on the call). The page only says a deposit holds the date.
- * - Free entry to the club for a Friday group that stays on.
- * - No prices on the page: Luigi prices at the viewing.
+ * PAGE (16 Dec 2026, the user's third brief): `funnel.mode: "card"`, after
+ * the free-quote.uk landing pages ClickBright's user wants as the standard:
+ * questions in a white card over a full-width photo, a navy strip of ticks,
+ * then centred sections. The card asks occasion, guests, when, a rough food
+ * and drink budget, the best time to call, then name, phone and email.
+ * Nothing is turned away: off-target answers go to GHL as `needs_review`.
  *
- * PAGE (redesigned 16 Dec 2026 after the user rejected the quiz build): a
- * single-page enquiry form after The Bank's page (hirethebankswindon.co.uk):
- * the offer and a three-field form (name, phone, email) first, then what's
- * included, who it's for, photos, how it works and questions. ClickBright's
- * rep calls every lead within minutes and qualifies on the call, so nothing
- * else is asked. Not the website's look: forest green, cream and mango,
- * Onest throughout, and one Copacabana wave band.
- *
- * TO CONFIRM WITH THE CLIENT (assumptions until then):
- * - Photos: from Boteco's TagVenue listing (watermark strip cropped off) and
- *   botecodobrasil.com. Ask for originals, especially of the back room set up
- *   for a private party, and the AV screens.
- * - Proof: no reviews are shown yet. Ask for the Google rating, two or three
- *   guest quotes, and permission to name past hosts (the Brazilian consulate,
- *   Strathclyde University groups, the Scottish Licensed Trade awards
- *   after-party, all mentioned on the sales call).
- * - The thank-you page says the team calls "usually within minutes on
- *   weekdays": check it matches the rep's hours.
- * - Contact phone: 0333 057 0475 (website). A 0141 406 4561 number is listed
- *   for private events elsewhere. Only shown after an enquiry is sent.
+ * TO CONFIRM WITH THE CLIENT:
+ * - Proof: `landing.rating` and `landing.reviews` are empty, so the rating
+ *   badge and reviews section don't show. Add a real Google rating and two or
+ *   three guest quotes (with permission) to switch them on.
+ * - Callback times: Morning, Afternoon and Evening (to 8pm). Check the rep
+ *   covers evenings.
+ * - Photos: from Boteco's TagVenue listing and website. Ask for originals.
+ * - Contact phone: 0333 057 0475 (website). Only shown after an enquiry.
  */
 
 const IMG = "/clients/boteco-do-brasil";
@@ -70,10 +54,6 @@ const PHOTO = {
     src: `${IMG}/food-spread.jpg`,
     alt: "A table of Brazilian sharing plates: coxinhas, pão de queijo, grilled meats and dips",
   },
-  barCrowd: {
-    src: `${IMG}/bar-crowd.jpg`,
-    alt: "A busy night in the bar under red neon",
-  },
   dancing: {
     src: `${IMG}/dancing-flag.jpg`,
     alt: "Couples dancing salsa in front of a Brazilian flag",
@@ -92,10 +72,6 @@ const PHOTO = {
   dishes: {
     src: `${IMG}/brazilian-dishes.jpg`,
     alt: "Brazilian seafood stew, rice and sides on a wooden table",
-  },
-  sambaNight: {
-    src: `${IMG}/samba-night.jpg`,
-    alt: "Samba dancers performing in the middle of a party crowd",
   },
   front: {
     src: `${IMG}/trongate-front.jpg`,
@@ -125,8 +101,7 @@ const config: ClientConfig = {
   contact: {
     phone: "0333 057 0475",
     phoneHref: "+443330570475",
-    // No call buttons before an enquiry: ad traffic goes through the funnel,
-    // and ClickBright's rep calls every lead back within minutes.
+    // No call buttons before an enquiry: ClickBright's rep calls every lead.
     hidePhone: true,
     email: "management@botecodobrasil.com",
     address: "62 Trongate, Glasgow G1 5EP",
@@ -137,118 +112,121 @@ const config: ClientConfig = {
   branding: {
     // The white lettering of the Boteco logo, cut out of its black badge.
     logoLight: { src: `${IMG}/logo-white.png`, alt: "Boteco Do Brasil", width: 720, height: 555 },
-    logoDark: { src: `${IMG}/logo-white.png`, alt: "Boteco Do Brasil", width: 720, height: 555 },
+    logoDark: { src: `${IMG}/logo-dark.png`, alt: "Boteco Do Brasil", width: 720, height: 555 },
     favicon: `${IMG}/icon.png`,
-    // The one professionally shot photo: sharp, warm, and it says "party".
     heroImage: PHOTO.birthday,
-    // The offer is the headline, as on The Bank: free hire is what converts.
-    headline: "Free private hire at Boteco Do Brasil",
-    subheadline:
-      "Take over our back room for your party, Monday to Friday. Up to 60 guests, your own bar and Brazilian food, with no fee to hire it.",
-    ctaTitle: "Check your date",
-    ctaText: "Leave your details and we’ll call you to check availability.",
-    ctaButton: "Check availability",
+    // *word* is underlined in the hero headline.
+    headline: "*Free* Private Hire for Your Party in Glasgow",
+    subheadline: "Take over our back room for up to 60 guests, Monday to Friday, with your own bar and Brazilian food.",
+    ctaTitle: "Check Your Date for Free Private Hire",
+    // The closing section's headline.
+    ctaText: "Check your date today",
+    ctaButton: "Check My Date",
     trustPoints: ["No hire fee", "Up to 60 guests", "Merchant City, Glasgow"],
     keyFacts: [
       { label: "Venue hire", value: "Free" },
       { label: "Guests", value: "Up to 60" },
       { label: "Days", value: "Mon – Fri" },
     ],
-    reassurance: "Leave your name and number and we’ll call you to check your date. No hire fee, no obligation.",
+    // The small pill under the card title.
+    reassurance: "(takes 30 seconds)",
   },
 
   theme: {
     colors: {
-      // Not the website's red and yellow. Deep forest green (the tiled walls
-      // of a Rio boteco, the Mata Atlântica), sand-cream text, and mango kept
-      // for the one thing to tap. Contrast: text 13.5:1, muted 9.5:1 (7.9:1 on
-      // the form card), button text on mango 7.5:1, input borders 3.5:1.
-      brand: "#F6F0E6",
-      brandContrast: "#0E2A22",
-      accent: "#9FD8B8",
-      accentSoft: "#1D4639",
-      accentContrast: "#0E2A22",
-      background: "#0E2A22",
-      surface: "#16392E",
-      text: "#F6F0E6",
-      mutedText: "#BFD0C6",
-      border: "#2F5547",
-      panel: "#0A211A",
-      panelContrast: "#F6F0E6",
-      panelAccent: "#9FD8B8",
-      danger: "#FFB4A3",
-      action: "#FF9E45",
-      actionContrast: "#0E2A22",
-      input: "#6E8C80",
+      // The free-quote.uk palette, which happens to be Brazil's flag: white
+      // page, near-black text, green for buttons, navy strips, gold stars.
+      // Button green #15803D carries white text at 5.0:1; body grey 7.6:1;
+      // input borders 3.0:1. The brighter #4EBA66 is only for decoration
+      // (card border, tick circles, step icons).
+      brand: "#101828",
+      brandContrast: "#FFFFFF",
+      accent: "#15803D",
+      accentSoft: "#E8F5EC",
+      accentContrast: "#FFFFFF",
+      background: "#FFFFFF",
+      surface: "#F6F7F9",
+      text: "#101828",
+      mutedText: "#4A5565",
+      border: "#E5E7EB",
+      panel: "#0A2540",
+      panelContrast: "#FFFFFF",
+      panelAccent: "#7DD39A",
+      danger: "#C2410C",
+      action: "#15803D",
+      actionContrast: "#FFFFFF",
+      input: "#8B95A7",
     },
-    // One clean modern grotesk for everything, set large and tight.
-    fonts: { display: "onest", body: "onest" },
-    mode: "dark",
+    fonts: { display: "inter", body: "inter" },
+    mode: "light",
     frame: "rounded",
   },
 
   funnel: {
-    // Single-page enquiry form (16 Dec 2026, user's call): name, phone and
-    // email only; the rep asks about the occasion, date and numbers on the
-    // call. The quiz options below are unused but kept so it can switch back.
-    mode: "form",
+    mode: "card",
     eventLayout: "tiles",
     eventTypes: [
-      { id: "birthday", label: "Birthday party", image: PHOTO.birthday },
-      { id: "work-party", label: "Work night out", image: PHOTO.nightOut },
-      { id: "corporate", label: "Corporate event", image: PHOTO.foodSpread },
-      { id: "society", label: "Club or society", image: PHOTO.barCrowd },
-      { id: "celebration", label: "Celebration", image: PHOTO.dancing },
-      { id: "other", label: "Something else", image: PHOTO.samba },
+      { id: "birthday", label: "Birthday party", emoji: "🎂", image: PHOTO.birthday },
+      { id: "work-party", label: "Work night out", emoji: "🍻", image: PHOTO.nightOut },
+      { id: "corporate", label: "Corporate event", emoji: "💼", image: PHOTO.foodSpread },
+      { id: "society", label: "Society or club", emoji: "🎓", image: PHOTO.partyCrowd },
+      { id: "celebration", label: "Celebration", emoji: "🥂", image: PHOTO.dancing },
+      { id: "other", label: "Something else", emoji: "🎉", image: PHOTO.samba },
     ],
 
-    // Nothing is turned away: the back room seats 60, and 30 is the minimum
-    // Luigi keeps "in the back of mind". Bands outside 30 – 60 go through as
-    // needs_review so the rep can suggest the right option on the call.
+    // The back room seats 60; 30 is the soft minimum. Outside 30 – 60 goes
+    // through as needs_review for the rep.
     guestRanges: [
-      { id: "under-20", label: "Under 20", min: 1, max: 19 },
-      { id: "20-29", label: "20 – 29", min: 20, max: 29 },
-      { id: "30-45", label: "30 – 45", min: 30, max: 45 },
-      { id: "46-60", label: "46 – 60", min: 46, max: 60 },
-      { id: "61-100", label: "61 – 100", min: 61, max: 100 },
-      { id: "100-plus", label: "Over 100", min: 101, max: null },
+      { id: "under-20", label: "Under 20", emoji: "👥", min: 1, max: 19 },
+      { id: "20-29", label: "20 – 29", emoji: "👥", min: 20, max: 29 },
+      { id: "30-45", label: "30 – 45", emoji: "🎊", min: 30, max: 45 },
+      { id: "46-60", label: "46 – 60", emoji: "🎊", min: 46, max: 60 },
+      { id: "61-100", label: "61 – 100", emoji: "🪩", min: 61, max: 100 },
+      { id: "100-plus", label: "Over 100", emoji: "🪩", min: 101, max: null },
     ],
 
-    // Relative timeframes never go stale, so nothing needs rolling forward
-    // each month (a chore on Rhum Tavern and The Nook). GHL also stores the
-    // submission date, and the rep calls within minutes.
+    // Relative, so nothing needs rolling forward each month.
     timeframes: [
-      { id: "next-4-weeks", label: "Next 4 weeks", crmLabel: "Within 4 weeks" },
-      { id: "1-3-months", label: "1 – 3 months" },
-      { id: "3-6-months", label: "3 – 6 months" },
-      { id: "6-months-plus", label: "Over 6 months", crmLabel: "6 months or more" },
-      { id: "unsure", label: "Not sure yet", description: "Happy to be guided" },
+      { id: "next-4-weeks", label: "Within a month", emoji: "⏰", crmLabel: "Within 4 weeks" },
+      { id: "1-3-months", label: "In 1 – 3 months", emoji: "📅" },
+      { id: "3-6-months", label: "In 3 – 6 months", emoji: "🗓️" },
+      { id: "6-months-plus", label: "Later than that", emoji: "🔭", crmLabel: "6 months or more" },
+      { id: "unsure", label: "Not sure yet", emoji: "🤔" },
     ],
-    allowExactDate: true,
+    allowExactDate: false,
 
-    // No budget question: the minimum spend is talked through on the call.
-    budgetRanges: [],
+    // Food and drink only (there's no hire fee). Nothing is turned away:
+    // under £1,000 or "not sure" goes to GHL as needs_review.
+    budgetRanges: [
+      { id: "under-500", label: "Under £500", emoji: "🍻", min: 0, max: 499 },
+      { id: "500-1000", label: "£500 – £1,000", emoji: "🍹", min: 500, max: 999 },
+      { id: "1000-2000", label: "£1,000 – £2,000", emoji: "🍾", min: 1000, max: 1999 },
+      { id: "2000-plus", label: "£2,000+", emoji: "🥂", min: 2000, max: null },
+      { id: "unsure", label: "Not sure yet", emoji: "🤔", min: 0, max: null },
+    ],
 
-    // No callback step and no time preference: the rep calls straight away.
+    // The time is asked in the card; the day is "any" (the rep calls as soon as they can).
     callback: {
       optional: true,
       weekdays: [1, 2, 3, 4, 5],
       daysToShow: 5,
-      slots: [],
+      slots: [
+        { id: "morning", label: "Morning", emoji: "🌅", description: "9am – 12pm", until: 12 },
+        { id: "afternoon", label: "Afternoon", emoji: "☀️", description: "12pm – 5pm", until: 17 },
+        { id: "evening", label: "Evening", emoji: "🌙", description: "5pm – 8pm", until: 20 },
+      ],
     },
 
     qualification: {
       minGuests: 30,
       maxGuests: 60,
-      minBudget: 0,
+      minBudget: 1000,
       belowMinGuests: "needs_review",
       aboveMaxGuests: "needs_review",
       belowMinBudget: "needs_review",
       borderline: "needs_review",
       minLeadDays: 7,
       shortNotice: "needs_review",
-      // Free hire is Monday to Friday. A weekend date still goes through,
-      // flagged for the rep (Saturday 11am – 4pm is sometimes possible).
       offerWeekdays: [1, 2, 3, 4, 5],
       offDay: "needs_review",
     },
@@ -269,29 +247,26 @@ const config: ClientConfig = {
     },
 
     stepCopy: {
-      event: {
-        title: "What’s the occasion?",
-        subtitle: "Pick one to start.",
+      event: { title: "What’s the occasion?", subtitle: "" },
+      guests: { title: "How many guests are you expecting?", subtitle: "A rough number is fine." },
+      date: { title: "When is your party?", subtitle: "Free hire runs Monday to Friday." },
+      budget: {
+        title: "Roughly what’s your budget for food and drink?",
+        subtitle: "There’s no hire fee. This just helps us plan the right package.",
       },
-      guests: {
-        title: "How many guests?",
-        subtitle: "A rough number is fine. The room holds up to 60.",
-      },
-      date: {
-        title: "When’s your party?",
-        subtitle: "Free hire is Monday to Friday. A rough idea is fine.",
+      callback: {
+        title: "When’s the best time to call you?",
+        subtitle: "We’ll call to check your date and book a viewing.",
       },
       contact: {
-        title: "Who should we call?",
-        subtitle: "We’ll call to check your date and book a time for you to see the room.",
+        title: "Where should we call you?",
+        subtitle: "Last step. We’ll call at the time you picked.",
       },
     },
-    offDayNote: "Free hire is Monday to Friday. Saturday daytime is sometimes possible, so carry on and we’ll talk it through when we call.",
-    submitLabel: "Check availability",
-    phoneHint: "We’ll call this number to check your date.",
+    submitLabel: "Check Availability",
     thankYouCall: {
       title: "Keep your phone close",
-      text: "Our team will call to check your date and book a time for you to see the room, usually within minutes on weekdays.",
+      text: "Our team will call at the time you picked to check your date and book a time for you to see the room.",
     },
   },
 
@@ -303,63 +278,84 @@ const config: ClientConfig = {
   },
 
   landing: {
+    badges: [
+      { icon: "wallet", label: "No hire fee" },
+      { icon: "users", label: "Up to 60 guests" },
+      { icon: "glass", label: "Your own private bar" },
+    ],
+
+    howItWorks: {
+      title: "Your party, sorted in 3 steps",
+      steps: [
+        {
+          title: "Tell us about your party",
+          text: "Answer a few quick questions: the occasion, your numbers and when you’d like it.",
+        },
+        {
+          title: "We call you",
+          text: "At the time you pick, we check your date, answer your questions and book you in to see the room.",
+        },
+        {
+          title: "Party night",
+          text: "Your own room, your own bar and Brazilian food, with no fee to hire the space.",
+        },
+      ],
+    },
+
     about: {
-      title: "The back room is yours",
+      title: "Everything you need for a great night",
       body: "Take over the back of Boteco Do Brasil for up to four hours, with room for 60. There’s no fee to hire it: your group spends on food and drink, and we look after the rest.",
       image: PHOTO.dishes,
       features: [
         {
           icon: "glass",
-          title: "A bar just for your group",
+          title: "A bar just for you",
           text: "We set up a private bar in the room, so nobody queues at the front.",
+          image: PHOTO.cocktailBar,
         },
         {
           icon: "utensils",
-          title: "Brazilian food your way",
-          text: "Sharing petiscos, a buffet, or two or three courses, with vegetarian and vegan choices.",
+          title: "Brazilian food",
+          text: "Sharing petiscos, a buffet, or two or three courses, with veggie and vegan choices.",
+          image: PHOTO.dishes,
         },
         {
           icon: "music",
           title: "Music, mics and screens",
-          text: "A DJ, karaoke or a quiz, plus two 55-inch screens and a projector for presentations.",
+          text: "A DJ, karaoke or a quiz, plus two 55-inch screens and a projector.",
+          image: PHOTO.dancing,
         },
         {
           icon: "flame",
           title: "Stay for the club",
-          text: "Hiring on a Friday? Your group gets free entry to our Latin club night afterwards.",
+          text: "Hiring on a Friday? Your group gets free entry to our Latin club night.",
+          image: PHOTO.partyCrowd,
         },
       ],
     },
 
-    occasions: {
-      title: "Made for",
+    addOns: {
+      title: "Add something special",
+      intro: "Ask about any of these when we call.",
       items: [
-        { name: "Birthdays", text: "18ths to 60ths, with cake, balloons and giant numbers if you want them." },
-        { name: "Work nights out", text: "Team socials, leaving dos and Christmas parties with your own bar." },
-        { name: "Corporate events", text: "Present on the big screens, then food and drinks for the team." },
-        { name: "Societies and clubs", text: "Uni societies, sports teams and dance groups. Ask about a salsa class." },
+        { emoji: "💃", name: "Samba dancers", text: "In full carnival costume" },
+        { emoji: "🍹", name: "Cocktail masterclass", text: "Caipirinhas and mojitos" },
+        { emoji: "🕺", name: "Salsa class", text: "Everyone up dancing" },
+        { emoji: "🎧", name: "DJ" },
+        { emoji: "🎤", name: "Karaoke or a quiz" },
+        { emoji: "🎈", name: "Balloons and giant numbers" },
+        { emoji: "🎨", name: "Face painter" },
+        { emoji: "📸", name: "Photographer" },
       ],
     },
 
     gallery: {
-      title: "Food and the venue",
-      images: [PHOTO.platters, PHOTO.foodSpread, PHOTO.front],
-    },
-
-    howItWorks: {
-      title: "How it works",
-      steps: [
-        { title: "Leave your details", text: "Name, number and email. That’s it." },
-        { title: "We call you", text: "We check your date, your numbers and what you’d like." },
-        {
-          title: "Come and see the room",
-          text: "Viewings Monday to Friday 3pm to 7pm, and Saturday 11am to 4pm.",
-        },
-      ],
+      title: "Brazilian food, cocktails and a proper party",
+      images: [PHOTO.partyCrowd, PHOTO.dishes, PHOTO.cocktailBar, PHOTO.platters, PHOTO.foodSpread, PHOTO.front],
     },
 
     faqs: {
-      title: "Questions",
+      title: "Frequently asked questions",
       items: [
         {
           question: "Is the room really free to hire?",
@@ -377,9 +373,9 @@ const config: ClientConfig = {
             "The back room holds 60 comfortably. For a bigger group, tell us your numbers and we’ll talk through the options.",
         },
         {
-          question: "Can we add entertainment?",
+          question: "What food do you serve?",
           answer:
-            "Yes: samba dancers, a salsa class, a cocktail masterclass, a DJ, karaoke, a face painter, balloons and a photographer. We’ll go through it on the call.",
+            "Brazilian food from our own kitchen: sharing petiscos, a buffet, or a two or three-course dinner with steak, fish, and vegetarian and vegan dishes.",
         },
         {
           question: "How do I secure my date?",
@@ -391,7 +387,7 @@ const config: ClientConfig = {
 
     visit: {
       title: "62 Trongate, Merchant City",
-      text: "In the middle of Glasgow’s Merchant City, a short walk from Argyle Street station.",
+      text: "In the middle of Glasgow’s Merchant City, a short walk from Argyle Street station. Open every day until 3am.",
       mapUrl: "https://www.google.com/maps/search/?api=1&query=Boteco+Do+Brasil+62+Trongate+Glasgow+G1+5EP",
     },
   },
@@ -399,7 +395,7 @@ const config: ClientConfig = {
   seo: {
     title: "Free Private Hire in Glasgow | Boteco Do Brasil, Merchant City",
     description:
-      "Hire the back room at Boteco Do Brasil for free: up to 60 guests, Monday to Friday, with a private bar, Brazilian food, DJ and karaoke. Check your date in under a minute.",
+      "Hire the back room at Boteco Do Brasil for free: up to 60 guests, Monday to Friday, with a private bar and Brazilian food. Check your date in 30 seconds.",
     // Paid-traffic page: keep it out of search so it doesn't compete with botecodobrasil.com.
     noindex: true,
   },

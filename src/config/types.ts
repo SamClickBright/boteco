@@ -24,7 +24,8 @@ export type DisplayFont =
   | "bricolage"
   | "alegreya"
   | "eb-garamond"
-  | "onest";
+  | "onest"
+  | "inter";
 export type BodyFont =
   | "hanken"
   | "manrope"
@@ -57,6 +58,8 @@ export interface EventTypeOption {
   label: string;
   /** Short line shown under the label. */
   description?: string;
+  /** Emoji shown on the answer tile in the card layout (`funnel.mode: "card"`). */
+  emoji?: string;
   /** Photo card. Leave out for a compact text option (e.g. "Something else"). */
   image?: ImageAsset;
   /** Optional per-event thresholds that override the venue defaults. */
@@ -70,6 +73,8 @@ export interface RangeOption {
   id: string;
   label: string;
   description?: string;
+  /** Emoji shown on the answer tile in the card layout. */
+  emoji?: string;
   min: number;
   max: number | null;
 }
@@ -78,6 +83,8 @@ export interface TimeframeOption {
   id: string;
   label: string;
   description?: string;
+  /** Emoji shown on the answer tile in the card layout. */
+  emoji?: string;
   /**
    * What the CRM stores, when the label is relative to today: "December 2026"
    * for "This December". A contact record is read months later, so it needs
@@ -91,6 +98,8 @@ export interface TimeframeOption {
 export interface CallbackSlot {
   id: string;
   label: string;
+  /** Emoji shown on the answer tile in the card layout. */
+  emoji?: string;
   /** e.g. "9am – 12pm" */
   description: string;
   /** Hour the slot ends (venue time, 0 – 23). Once it has passed, the slot isn't offered for today. */
@@ -211,8 +220,16 @@ export interface LandingContent {
     title: string;
     body: string;
     image: ImageAsset;
-    features: { icon: InfoIcon; title: string; text: string }[];
+    /** `image` puts a round photo on the item in the card layout. */
+    features: { icon: InfoIcon; title: string; text: string; image?: ImageAsset }[];
   };
+  /** Extras that can be added, as emoji tiles (card layout). No prices. */
+  addOns?: { title: string; intro?: string; items: { emoji: string; name: string; text?: string }[] };
+  /**
+   * A real, current public rating, e.g. { score: "4.8", count: "300+", source: "Google" }.
+   * Shown in the hero only when set: never invent one.
+   */
+  rating?: { score: string; count: string; source: string };
   /** Rooms / hire options with prices, as framed cards. */
   spaces?: { title: string; intro?: string; note?: string; items: SpaceOption[] };
   /** Food and drink packages, grouped into tabs. */
@@ -383,12 +400,14 @@ export interface ClientConfig {
 
   funnel: {
     /**
-     * "quiz" (default): one question per screen. "form": a single-page
+     * "quiz" (default): one question per screen. "card": the questions one
+     * at a time inside a card over a full-width hero photo, with the page's
+     * sections below (the free-quote.uk layout). "form": a single-page
      * enquiry form that asks only name, phone and email, for call-led clients
      * whose sales rep qualifies on the phone. The quiz options below are then
      * unused (kept so the page can switch back).
      */
-    mode?: "quiz" | "form";
+    mode?: "quiz" | "form" | "card";
     eventTypes: EventTypeOption[];
     /**
      * "cards": big photo cards, two per row (needs photos at least ~800px wide).

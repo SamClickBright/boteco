@@ -219,6 +219,12 @@ html[data-display="bricolage"] .font-display {
   letter-spacing: -0.012em;
 }
 
+/* Inter headings (card layout): bold and a touch tight. */
+html[data-display="inter"] .font-display {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
 /* Onest headings: semibold and tight, so big sizes stay crisp. */
 html[data-display="onest"] .font-display {
   font-weight: 600;

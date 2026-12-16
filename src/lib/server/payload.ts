@@ -70,7 +70,11 @@ export function buildGhlPayload({ config, lead, phoneE164, firstName, lastName, 
     exact ? timeframeLabel : timeframeCrm,
     formOnly ? "Enquiry form: ask about the occasion, date and numbers on the call" : null,
     budget ? `Budget ${budgetCrm}` : null,
-    lead.callbackDay === "any" && lead.callbackTime === "any" ? null : `Call ${callbackDayLabel}, ${callbackTimeLabel}`,
+    lead.callbackDay === "any" && lead.callbackTime === "any"
+      ? null
+      : lead.callbackDay === "any"
+        ? `Call ${callbackTimeLabel.toLowerCase()}`
+        : `Call ${callbackDayLabel}, ${callbackTimeLabel}`,
   ]
     .filter(Boolean)
     .join(" · ");

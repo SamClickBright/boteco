@@ -8,11 +8,11 @@ import { pushEvent } from "@/lib/tracking";
  * of view, so the next step is always one tap away. Hidden while the form is
  * on screen.
  */
-export function StickyEnquire({ label }: { label: string }) {
+export function StickyEnquire({ label, targetId = "enquire" }: { label: string; targetId?: string }) {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    const form = document.getElementById("enquire");
+    const form = document.getElementById(targetId);
     const closing = document.getElementById("closing-cta");
     if (!form || typeof IntersectionObserver === "undefined") return;
     // Shown below the form (above it, the form is coming up anyway), and
@@ -29,7 +29,7 @@ export function StickyEnquire({ label }: { label: string }) {
     io.observe(form);
     if (closing) io.observe(closing);
     return () => io.disconnect();
-  }, []);
+  }, [targetId]);
 
   return (
     <div
@@ -39,7 +39,7 @@ export function StickyEnquire({ label }: { label: string }) {
       }`}
     >
       <a
-        href="#enquire"
+        href={`#${targetId}`}
         tabIndex={show ? 0 : -1}
         onClick={() => {
           pushEvent("sticky_cta_click", {});

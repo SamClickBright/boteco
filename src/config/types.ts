@@ -23,7 +23,8 @@ export type DisplayFont =
   | "fraunces"
   | "bricolage"
   | "alegreya"
-  | "eb-garamond";
+  | "eb-garamond"
+  | "onest";
 export type BodyFont =
   | "hanken"
   | "manrope"
@@ -31,7 +32,8 @@ export type BodyFont =
   | "dm-sans"
   | "bricolage"
   | "alegreya-sans"
-  | "instrument-sans";
+  | "instrument-sans"
+  | "onest";
 
 export interface ImageAsset {
   /** Absolute URL, or a path under /public (e.g. "/clients/acme/hero.jpg"). */
@@ -122,6 +124,13 @@ export interface QualificationRules {
   /** Exact dates closer than this many days are treated as short notice. */
   minLeadDays: number;
   shortNotice: LeadOutcome;
+  /**
+   * Days the offer runs (0 = Sunday … 6 = Saturday), e.g. free hire Monday to
+   * Friday. An exact date on another day scores `offDay` and the date step
+   * shows `funnel.offDayNote`. Leave out when every day is bookable.
+   */
+  offerWeekdays?: number[];
+  offDay?: LeadOutcome;
 }
 
 export type InfoIcon =
@@ -186,7 +195,8 @@ export interface PackageOption {
 export interface PriceRow {
   name: string;
   detail?: string;
-  price: string;
+  /** Leave out to list the extra without a price ("ask us"). */
+  price?: string;
 }
 
 /**
@@ -216,6 +226,8 @@ export interface LandingContent {
   };
   /** Entertainment and add-ons as price lists. */
   extras?: { title: string; intro?: string; note?: string; groups: { title: string; rows: PriceRow[] }[] };
+  /** Who the space suits, e.g. birthdays, work nights out. Used by the single-page form layout. */
+  occasions?: { title: string; items: { name: string; text: string }[] };
   /** Big numbers that prove popularity, e.g. { value: "4.8", label: "Google rating" }. */
   stats?: { value: string; label: string }[];
   howItWorks?: { title: string; steps: { title: string; text: string }[] };
@@ -354,6 +366,8 @@ export interface ClientConfig {
       action?: string;
       /** Text on `action`. Defaults to `brandContrast`. */
       actionContrast?: string;
+      /** Input borders (needs 3:1 against the page). Defaults to text at 50% on the background. */
+      input?: string;
       /**
        * Light "printed menu" palette for sections marked `tone: "paper"` on a
        * dark page. Leave out to keep every section on the page background.
@@ -368,6 +382,13 @@ export interface ClientConfig {
   };
 
   funnel: {
+    /**
+     * "quiz" (default): one question per screen. "form": a single-page
+     * enquiry form that asks only name, phone and email, for call-led clients
+     * whose sales rep qualifies on the phone. The quiz options below are then
+     * unused (kept so the page can switch back).
+     */
+    mode?: "quiz" | "form";
     eventTypes: EventTypeOption[];
     /**
      * "cards": big photo cards, two per row (needs photos at least ~800px wide).
@@ -381,12 +402,18 @@ export interface ClientConfig {
     timeframes: TimeframeOption[];
     /** Show an "I have a date" option that reveals a date picker. */
     allowExactDate: boolean;
+    /**
+     * Budget bands. Leave the list empty to skip the budget question: the step
+     * drops out and the CRM gets an empty budget (for call-led funnels where
+     * the team talks money on the phone).
+     */
     budgetRanges: RangeOption[];
     callback: {
       /** Days the team makes calls. 0 = Sunday … 6 = Saturday. */
       weekdays: number[];
       /** How many upcoming call days to offer. */
       daysToShow: number;
+      /** Leave empty with `optional` to ask for no call time at all. */
       slots: CallbackSlot[];
       /**
        * Drop the callback step: the contact step offers the time slots as an
@@ -405,8 +432,21 @@ export interface ClientConfig {
     stepCopy?: Partial<Record<FunnelStepId, { title: string; subtitle: string }>>;
     /** Label of the final submit button. Defaults to "Check availability". */
     submitLabel?: string;
+    /**
+     * Shown under the date picker when the picked date falls outside
+     * `qualification.offerWeekdays`. A note, not an error: they can still go on.
+     */
+    offDayNote?: string;
     /** A line on the thank-you page under the outcome copy, e.g. where the brochure went. */
     thankYouNote?: string;
+    /** Hint under the phone field. Defaults to a line about the call. */
+    phoneHint?: string;
+    /**
+     * The call card on the thank-you page, in place of the default. Use it when
+     * someone other than the venue makes the call (e.g. an agency's sales rep),
+     * so the page doesn't name the venue's number as the caller.
+     */
+    thankYouCall?: { title: string; text: string };
   };
 
   tracking: {

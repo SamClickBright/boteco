@@ -11,6 +11,7 @@ import {
   Inter,
   Manrope,
   Newsreader,
+  Onest,
   Playfair_Display,
 } from "next/font/google";
 import type { BodyFont, DisplayFont } from "@/config/types";
@@ -19,7 +20,7 @@ import type { BodyFont, DisplayFont } from "@/config/types";
  * Font options a client config can pick from. Every option writes the same CSS
  * variable, and only the chosen pair's class is applied to <html>, so only the
  * chosen files are downloaded. Only the pair in use should have preload on
- * (currently Cormorant Garamond + Instrument Sans); flip the flags if a client picks
+ * (currently Onest); flip the flags if a client picks
  * another pair.
  */
 
@@ -37,6 +38,7 @@ const instrumentSans = Instrument_Sans({
   weight: ["400", "500", "600", "700"],
   variable: "--ff-body",
   display: "swap",
+  preload: false,
 });
 
 /* Alegreya: an old-style serif with a calligraphic hand; Alegreya Sans is its companion. */
@@ -72,6 +74,10 @@ const bricolageDisplay = Bricolage_Grotesque({
   display: "swap",
   preload: false,
 });
+
+/* Onest: a clean, modern grotesk built for screens. One family for headings and body. */
+const onestDisplay = Onest({ subsets: ["latin"], variable: "--ff-display", display: "swap" });
+const onestBody = Onest({ subsets: ["latin"], variable: "--ff-body", display: "swap" });
 const bricolageBody = Bricolage_Grotesque({
   subsets: ["latin"],
   axes: ["opsz", "wdth"],
@@ -88,6 +94,7 @@ const cormorant = Cormorant_Garamond({
   style: ["normal", "italic"],
   variable: "--ff-display",
   display: "swap",
+  preload: false,
 });
 
 const playfair = Playfair_Display({
@@ -120,6 +127,7 @@ const display: Record<DisplayFont, { variable: string }> = {
   bricolage: bricolageDisplay,
   alegreya,
   "eb-garamond": ebGaramond,
+  onest: onestDisplay,
 };
 const body: Record<BodyFont, { variable: string }> = {
   hanken,
@@ -129,6 +137,7 @@ const body: Record<BodyFont, { variable: string }> = {
   bricolage: bricolageBody,
   "alegreya-sans": alegreyaSans,
   "instrument-sans": instrumentSans,
+  onest: onestBody,
 };
 
 export function fontClasses(fonts: { display: DisplayFont; body: BodyFont }) {

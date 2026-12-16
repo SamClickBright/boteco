@@ -1,14 +1,16 @@
-# Private-hire lead funnel: The Nook On Five, Cheltenham
+# Private-hire lead funnel: Boteco Do Brasil, Glasgow
 
 A reusable, multi-step enquiry funnel for venues. One question per screen, photo cards, auto-advance on tap, a qualification score, and delivery straight into a GoHighLevel workflow. One codebase serves many venues: each Vercel project picks a client config with `CLIENT_ID`.
 
 **Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Vercel. No CMS, no database.
 
 ```
-Event type → Guests → Date / timeframe → Budget → Name, email, phone (+ optional call time) → Thank-you
+Occasion → Guests → Date / timeframe → Name, phone, email → Thank-you
 ```
 
-**The Nook, brochure funnel (Dec 2026).** The page offers the private events brochure: no prices, minimum spends or package costs on the page, budget asked inside the funnel, under £1,000 still sent to the table-booking screen. The callback day step is off (`funnel.callback.optional`), so GHL gets `callback_day: "Any day"` and a call time from the contact step (default `Any time`). The brochure itself is emailed by the GHL workflow (first enquiry only, see GoHighLevel setup). The version before this is tagged `backup/pre-brochure-redesign`: `git checkout backup/pre-brochure-redesign -- .` restores it. Later the same month: question 1 on phones became a short photo band (logo, headline, `heroOffer`) over big two-column photo cards sized to fit the screen, with no progress bar until question 2, and `contact.hidePhone` took the call buttons and number off everything before the thank-you page (the number stays in the send-error message, on the thank-you page and the privacy page).
+**Boteco Do Brasil, single-page enquiry form (16 Dec 2026).** The quiz was replaced, at the user's request, by a one-page form after The Bank's page: the offer, then a card asking only name, phone and email (`funnel.mode: "form"`, `src/components/enquiry/`), then what's included, who it's for, photos, how it works and questions, with a phone-only sticky button once the form scrolls away. It posts to the same `/api/lead`; in form mode the quiz answers arrive blank, GHL gets `source: "Private hire enquiry form"` and the tag `private-hire-form`, and the summary tells the rep to ask about the occasion, date and numbers. The bot timer is 1.5s for the form (autofill is quick) and 4s for the quiz. Look: forest green, cream and mango, Onest throughout, one Copacabana wave band (`.waves` in globals.css), the white logo cut out of its black badge. The quiz config is still there, so `mode: "quiz"` switches back.
+
+**Boteco Do Brasil, free-hire funnel (first build, 15 Dec 2026).** Cloned from The Nook (github.com/SamClickBright/thenook) at 4348998, so fixes can be cherry-picked either way. The offer is free hire of the 60-cover back room, Monday to Friday, with a minimum spend that's talked through on the call. Built for volume: ClickBright's rep calls every lead within minutes, so the funnel asks four things and turns nobody away. Three config options make that possible: an empty `funnel.budgetRanges` drops the budget step (GHL gets an empty `budget`), `funnel.callback.optional` with no `slots` asks for no call time, and `funnel.thankYouCall` replaces the thank-you call card, which otherwise says the call comes from the venue's number. Timeframes are relative ("Next 4 weeks"), so nothing rolls forward monthly. The contact step asks for phone before email. `contact.hidePhone` keeps call buttons off everything before the thank-you page.
 
 ---
 
@@ -38,7 +40,7 @@ bash scripts/api-test.sh http://localhost:3000
 
 ## Adding a new venue
 
-1. Copy `src/clients/the-nook/` to `src/clients/<new-id>/` and edit `config.ts`.
+1. Copy `src/clients/boteco-do-brasil/` to `src/clients/<new-id>/` and edit `config.ts`.
 2. Put logos/photos in `public/clients/<new-id>/` (or use URLs from the GHL media library).
 3. Register it in `src/clients/index.ts`.
 4. New Vercel project from the same repo, with `CLIENT_ID=<new-id>` and that venue's `GHL_WEBHOOK_URL`.
@@ -73,7 +75,7 @@ Every range the guest picks has a `min` and `max`. Against each threshold the ra
 
 Exact dates sooner than `minLeadDays` use `shortNotice`, and any timeframe can force an outcome (e.g. "just browsing" → `needs_review`). The worst result wins: `not_suitable` > `needs_review` > `qualified`.
 
-With `funnel.exit` set, the browser scores the answers after every step and stops at the first `not_suitable` (for The Nook: a budget under £1,000), firing a `funnel_exit` dataLayer event with the step and reason.
+With `funnel.exit` set, the browser scores the answers after every step and stops at the first `not_suitable` (The Nook used a budget under £1,000; Boteco has no exit), firing a `funnel_exit` dataLayer event with the step and reason.
 
 The browser never decides: the API re-scores every submission with the server's copy of the config. Every lead goes to GHL whatever the outcome, so the venue still sees low-budget enquiries and can choose what to do with them. The visitor never sees an internal label, only the outcome copy.
 
@@ -88,29 +90,25 @@ The browser never decides: the API re-scores every submission with the server's 
 5. Add **Create/Update Contact**: map `first_name`, `last_name`, `email`, `phone`, then each custom field to its key from the table.
 6. Branch on `lead_outcome` (If/Else) to tag, assign, notify or start nurture per outcome.
 
-### Custom fields (The Nook)
+### Custom fields (Boteco Do Brasil)
 
-Dropdown values must match exactly, including spaces and the plain hyphen. Copy them from here. The funnel sends these exact strings, built from `src/clients/the-nook/config.ts`; if an answer's wording changes there, add the new option in GHL too.
+Dropdown values must match exactly, including spaces and the plain hyphen. Copy them from here. The funnel sends these exact strings, built from `src/clients/boteco-do-brasil/config.ts`; if an answer's wording changes there, add the new option in GHL too.
 
 | GHL field | Type | Webhook key | Values the funnel sends |
 | --- | --- | --- | --- |
-| Event Type | Dropdown (single) | `event_type` | `Wedding`<br>`Corporate event`<br>`Birthday or celebration`<br>`Private dining`<br>`Christmas party`<br>`Something else` |
-| Guest Count | Dropdown (single) | `guest_count` | `Up to 10 guests`<br>`11 - 40 guests`<br>`41 - 80 guests`<br>`81 - 116 guests`<br>`117 - 150 guests`<br>`More than 150 guests` |
-| Event Timeframe | Single line | `event_timeframe` | December 2026, January 2027, February - March 2027, April - June 2027, July - September 2027, October 2027 onwards, Not sure yet, or the month of their date (e.g. March 2027). Text, not a dropdown: the options move forward every month |
-| Event Date | Date picker | `event_date` | `2027-03-17`, or blank when they chose a month |
-| Budget | Dropdown (single) | `budget` | `Under £1,000`<br>`£1,000 - £3,000`<br>`£3,000 - £6,000`<br>`£6,000 - £12,000`<br>`£12,000+` |
-| Callback Date | Date picker | `callback_date` | `2026-12-04`, or blank for "any day" (Monday to Friday only) |
-| Callback Time | Dropdown (single) | `callback_time` | `Morning (9am - 12pm)`<br>`Lunchtime (12pm - 2pm)`<br>`Afternoon (2pm - 5pm)`<br>`Any time` |
-| Lead Outcome | Dropdown (single) | `lead_outcome_label` | `Qualified`<br>`Needs review`<br>`Not suitable` |
-| Lead Outcome Reasons | Single line | `lead_outcome_reasons` | why it isn't a clean qualified lead, e.g. `guests_above_capacity, short_notice` |
+| Event Type | Dropdown (single) | `event_type` | `Birthday party`<br>`Work night out`<br>`Corporate event`<br>`Club or society`<br>`Celebration`<br>`Something else` |
+| Guest Count | Dropdown (single) | `guest_count` | `Under 20 guests`<br>`20 - 29 guests`<br>`30 - 45 guests`<br>`46 - 60 guests`<br>`61 - 100 guests`<br>`Over 100 guests` |
+| Event Timeframe | Dropdown (single) | `event_timeframe` | `Within 4 weeks`<br>`1 - 3 months`<br>`3 - 6 months`<br>`6 months or more`<br>`Not sure yet`<br>or the month of their date (e.g. `March 2027`), so use a Single line field if you'd rather not add months |
+| Event Date | Date & time (collect: Date) | `event_date` | `2027-03-17`, or blank when they chose a timeframe |
+| Lead Outcome | Dropdown (single) | `lead_outcome_label` | `Qualified`<br>`Needs review` (`Not suitable` never arrives: nothing is turned away) |
+| Lead Outcome Reasons | Single line | `lead_outcome_reasons` | e.g. `guests_below_minimum, short_notice` (under 30 or over 60 guests, a date within 7 days) or `outside_offer_days` (an exact date on a Saturday or Sunday) |
 | Enquiry Summary | Multi line | `summary` | one line with every answer, for notes and notifications |
 | UTM Source, UTM Medium, UTM Campaign, UTM Content, UTM Term | Single line | `utm_source` … `utm_term` | from the ad link |
 | Facebook Click ID | Single line | `fbclid` | needed later for offline conversions to Meta |
-| Google Click ID | Single line | `gclid` | for Google Ads offline conversions |
 | Landing Page | Single line | `page_url` | |
 | Enquiry ID | Single line | `submission_id` | UUID, to find a submission in the logs |
 
-"Under £1,000" and "Not suitable" rarely arrive: the funnel's hard stop ends those enquiries before anything is sent. Keep the options so a value always matches. For the pipeline, map `budget_min` to the opportunity's value rather than a contact field.
+Not used here: `budget` (always blank), `callback_day` (always "Any day") and `callback_time` (always "Any time"). The rep calls straight away and talks the minimum spend through on the call.
 
 ### Payload (flat JSON)
 
@@ -158,14 +156,14 @@ Conversion events fire once per enquiry: refreshing or revisiting `/thank-you` d
 
 ### Meta
 
-- **Pixel:** set `tracking.metaPixelId` only if the pixel isn't already in GTM, otherwise events double-count. The funnel fires `PageView`, a custom `FunnelStart`, and `Lead` (conversion outcomes only), and only through its own pixel: `metaEvent()` does nothing unless that pixel loaded (`window.__phfOwnPixel`). With the pixel in GTM (The Nook), the site never calls `fbq` itself, so GTM's Lead tag on `generate_lead` is the only browser Lead.
+- **Pixel:** set `tracking.metaPixelId` only if the pixel isn't already in GTM, otherwise events double-count. The funnel fires `PageView`, a custom `FunnelStart`, and `Lead` (conversion outcomes only), and only through its own pixel: `metaEvent()` does nothing unless that pixel loaded (`window.__phfOwnPixel`). With the pixel in GTM (the usual setup), the site never calls `fbq` itself, so GTM's Lead tag on `generate_lead` is the only browser Lead.
 - **Conversions API:** set `META_CAPI_ACCESS_TOKEN` (and `META_PIXEL_ID` if the pixel id isn't in the config). The API route sends a server-side `Lead` after the response, using the same `event_id` as the browser so Meta counts it once. Email, phone and name are SHA-256 hashed on the server before sending. Turn that off with `tracking.capiSendHashedContact: false` if the venue's privacy policy doesn't cover it.
 - If the pixel runs in GTM, add `{{DLV - event_id}}` as the **Event ID** on the GTM Lead tag (triggered by `generate_lead`) so dedup still works.
 - Use `META_CAPI_TEST_EVENT_CODE` to watch events arrive in Events Manager → Test events, then remove it.
 
 ### GTM / server-side GTM
 
-**The Nook:** GTM (GTM-MF9PFCPK, through Stape at `sst.hirethenookcheltenham.co.uk`) is ClickBright's pasted code in `src/app/tracking-code.ts`, kept exactly as supplied and never edited by hand. `src/app/layout.tsx` renders it on production builds: the head code at the top of `<head>`, the noscript after `<body>`. Leave `tracking.gtmId` and `tracking.metaPixelId` empty, or things load twice. To change containers, replace both snippets in that file. A one-line `gtag('set', {server_container_url})` runs in its own script just before the head code, so GA4 reaches Stape even if the GA4 property's Google tag is linked to a GTM-… ID (as Rhum Tavern's was). Stape's first-party cookies need the funnel served on `hirethenookcheltenham.co.uk`. Tracking isn't done until the live site shows GA4 hits going to `sst.hirethenookcheltenham.co.uk`, not `*.google-analytics.com`, and the `FPID` and `FPLC` cookies appear.
+**Boteco Do Brasil:** no tracking code yet. When ClickBright supplies the GTM / Stape head and body snippets, paste them exactly as supplied into `src/app/tracking-code.ts` (`TRACKING_HEAD` without its `<script>` tags, `TRACKING_BODY_NOSCRIPT` without its `<noscript>` tags) and set `SST_SERVER_ORIGIN` to the `o="…"` value in Stape's snippet. `src/app/layout.tsx` renders the `gtag('set', {server_container_url})` line in its own script above the head code (see the root CLAUDE.md for why), and renders nothing while those values are empty. Leave `tracking.gtmId` and `tracking.metaPixelId` empty, or things load twice. Stape's first-party cookies need the funnel served on the same domain as the Stape subdomains. Tracking isn't done until the live site shows GA4 hits going to the sst domain, not `*.google-analytics.com`, and the `FPID` and `FPLC` cookies appear.
 
 Set `tracking.gtmId`. For a first-party or server-side container that serves `gtm.js`, set `tracking.gtmOrigin` (e.g. `https://sst.example.co.uk`). `tracking.consentDefault` sends a Consent Mode v2 default before GTM loads; leave it out if a CMP inside GTM handles consent.
 
@@ -198,13 +196,13 @@ If a venue has no privacy policy, leave `venue.privacyPolicyUrl` out and the fun
 
 | Variable | Production | Preview |
 | --- | --- | --- |
-| `CLIENT_ID` | `the-nook` | `the-nook` |
+| `CLIENT_ID` | `boteco-do-brasil` | `boteco-do-brasil` |
 | `GHL_WEBHOOK_URL` | client's live webhook | a test workflow's webhook, or leave unset |
 | `DISABLE_TRACKING` | (unset) | `1` |
 | `META_CAPI_ACCESS_TOKEN` | token | (unset) |
 | `SITE_URL` | the funnel's domain | (unset) |
 
-3. Add a custom domain (e.g. a `hire.` subdomain of thenookcheltenham.co.uk) and point the ad campaigns at it.
+3. Add a custom domain (e.g. a `hire.` subdomain of a Boteco domain, matching the Stape subdomains) and point the ad campaigns at it.
 4. Submit one real test enquiry and check it arrives in the GHL workflow's execution log.
 
 ---

@@ -23,6 +23,8 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
   const c = config.contact;
   const venue = config.id;
   const arch = (config.theme.frame ?? "arch") === "arch";
+  const col = config.theme.colors;
+  const actionOnPanel = (col.action ?? col.brand).toLowerCase() !== (col.panel ?? col.brand).toLowerCase();
 
   return (
     <>
@@ -288,10 +290,14 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
                           <span className="font-bold">{row.name}</span>
                           {row.detail ? <span className="block text-[15.5px] font-medium text-muted">{row.detail}</span> : null}
                         </dt>
-                        <span aria-hidden className="leader self-end text-muted" />
-                        <dd className="tabular shrink-0 self-end font-display text-[1.4rem] leading-none text-brand">
-                          {row.price}
-                        </dd>
+                        {row.price ? (
+                          <>
+                            <span aria-hidden className="leader self-end text-muted" />
+                            <dd className="tabular shrink-0 self-end font-display text-[1.4rem] leading-none text-brand">
+                              {row.price}
+                            </dd>
+                          </>
+                        ) : null}
                       </div>
                     ))}
                   </dl>
@@ -349,8 +355,8 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
               <BackToFunnel
                 venue={venue}
                 location="footer_cta"
-                // On the panel: btn-primary is the panel's own green here and would vanish.
-                className="btn-light inline-flex h-14 items-center justify-center rounded-full px-8 text-[18px] font-bold transition-colors"
+                // The action colour, unless it's the panel's own colour and would vanish there (The Nook's green).
+                className={`${actionOnPanel ? "btn-primary" : "btn-light"} inline-flex h-14 items-center justify-center rounded-full px-8 text-[18px] font-bold transition-colors`}
               >
                 {config.branding.ctaButton ?? "Check availability"}
               </BackToFunnel>

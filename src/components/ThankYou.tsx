@@ -139,20 +139,28 @@ export function ThankYou({ config }: { config: ClientConfig }) {
                     <Phone width={22} height={22} />
                   </span>
                 )}
-                <div className="flex min-w-0 flex-col justify-center">
-                  <p className="text-[20px] leading-snug font-bold text-brand">
-                    {callDate
-                      ? `We’ll call you on ${callDate.weekdayLong} ${callDate.day} ${callDate.monthLong}`
-                      : f.callback.optional
-                        ? "Our events team will call you"
-                        : "We’ll call you on the next free day"}
-                  </p>
-                  <p className="mt-1 text-[17px] text-ink">{timeLabel}</p>
-                  <p className="mt-3 text-[15px] text-muted">
-                    The call comes from <span className="tabular font-semibold whitespace-nowrap text-ink">{config.contact.phone}</span>.
-                    Save it so you know it&rsquo;s us.
-                  </p>
-                </div>
+                {f.thankYouCall ? (
+                  // The venue's own words, e.g. when an agency's rep makes the call from another number.
+                  <div className="flex min-w-0 flex-col justify-center">
+                    <p className="text-[20px] leading-snug font-bold text-brand">{f.thankYouCall.title}</p>
+                    <p className="mt-1 text-[17px] leading-relaxed text-ink">{f.thankYouCall.text}</p>
+                  </div>
+                ) : (
+                  <div className="flex min-w-0 flex-col justify-center">
+                    <p className="text-[20px] leading-snug font-bold text-brand">
+                      {callDate
+                        ? `We’ll call you on ${callDate.weekdayLong} ${callDate.day} ${callDate.monthLong}`
+                        : f.callback.optional
+                          ? "Our events team will call you"
+                          : "We’ll call you on the next free day"}
+                    </p>
+                    <p className="mt-1 text-[17px] text-ink">{timeLabel}</p>
+                    <p className="mt-3 text-[15px] text-muted">
+                      The call comes from <span className="tabular font-semibold whitespace-nowrap text-ink">{config.contact.phone}</span>.
+                      Save it so you know it&rsquo;s us.
+                    </p>
+                  </div>
+                )}
               </div>
             ) : null}
 

@@ -7,7 +7,7 @@ import { cn, Headline, Logo } from "@/components/Brand";
 import { Alert, ArrowLeft, Calendar, Lock, Phone, Spinner } from "@/components/icons";
 import { qualify } from "@/lib/qualification";
 import { normalisePhone, splitName, validateContact, type ContactErrors, type ContactInput } from "@/lib/contact";
-import { addDays, daysBetween, formatParts, hourIn, isIsoDate, todayIn, upcomingCallbackDays } from "@/lib/dates";
+import { addDays, daysBetween, formatParts, hourIn, isIsoDate, todayIn, upcomingCallbackDays, weekdayOf } from "@/lib/dates";
 import type { LeadRequest, LeadResponse } from "@/lib/lead";
 import { metaEvent, pushEvent } from "@/lib/tracking";
 import {
@@ -26,10 +26,19 @@ import { DesktopVisual, MobileHero } from "./Visual";
 const ALL_STEPS = ["event", "guests", "date", "budget", "callback", "contact"] as const satisfies readonly FunnelStepId[];
 type StepId = FunnelStepId;
 
-/** The callback step drops out when the config makes it an optional preference on the contact step. */
+/**
+ * The callback step drops out when the config makes it an optional preference
+ * on the contact step, and the budget step when there are no budget bands.
+ */
 function stepsFor(config: ClientConfig): readonly StepId[] {
-  return config.funnel.callback.optional ? ALL_STEPS.filter((s) => s !== "callback") : ALL_STEPS;
+  const f = config.funnel;
+  return ALL_STEPS.filter(
+    (s) => !(s === "callback" && f.callback.optional) && !(s === "budget" && f.budgetRanges.length === 0),
+  );
 }
+
+/** Sent as the budget when the funnel doesn't ask for one (see `budgetRanges`). */
+const NO_BUDGET = "none";
 
 interface Answers {
   eventType?: string;
@@ -366,7 +375,8 @@ export function Funnel({ config }: { config: ClientConfig }) {
     setSubmitError(null);
 
     const errors = validateContact(contact, cc);
-    const firstBad = (["name", "email", "phone"] as const).find((k) => errors[k]);
+    // Same order as the fields: phone before email, as the call is what happens next.
+    const firstBad = (["name", "phone", "email"] as const).find((k) => errors[k]);
     if (firstBad) {
       ({ name: nameRef, email: emailRef, phone: phoneRef })[firstBad].current?.focus();
       return;
@@ -380,7 +390,7 @@ export function Funnel({ config }: { config: ClientConfig }) {
       guests: answers.guests!,
       timeframe: answers.timeframe!,
       eventDate: answers.timeframe === "exact" ? answers.eventDate : undefined,
-      budget: answers.budget!,
+      budget: answers.budget ?? NO_BUDGET,
       callbackDay: answers.callbackDay ?? "any",
       callbackTime: answers.callbackTime ?? "any",
       name: contact.name.trim(),
@@ -618,13 +628,20 @@ export function Funnel({ config }: { config: ClientConfig }) {
       exact && answers.eventDate && today && isIsoDate(answers.eventDate) && daysBetween(today, answers.eventDate) < 0
         ? "That date has already passed."
         : undefined;
+    // Two to a row only while every label stays on one line in half a 320px
+    // phone; longer ones ("3 – 6 months") get a row each instead of wrapping.
+    const twoUp = f.timeframes.every((t) => t.label.length <= 10);
+    const offerDays = f.qualification.offerWeekdays;
+    const offDay = Boolean(
+      exact && !dateError && dateValid && offerDays && !offerDays.includes(weekdayOf(answers.eventDate!)),
+    );
     content = (
       <fieldset>
         <legend className="sr-only">{copy.date.title}</legend>
-        <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+        <div className={cn("grid gap-2 sm:gap-2.5", twoUp && "grid-cols-2")}>
           {/* First, because people with a date are the best leads. */}
           {f.allowExactDate ? (
-            <div className="col-span-2">
+            <div className={twoUp ? "col-span-2" : undefined}>
               <PillChoice
                 {...choiceBase}
                 name="timeframe"
@@ -652,10 +669,17 @@ export function Funnel({ config }: { config: ClientConfig }) {
                     value={answers.eventDate ?? ""}
                     onChange={(e) => pick("eventDate", e.target.value || undefined, false)}
                     aria-invalid={Boolean(dateError)}
-                    aria-describedby={dateError ? "event-date-error" : undefined}
+                    aria-describedby={dateError ? "event-date-error" : offDay && f.offDayNote ? "event-date-note" : undefined}
                     className="mt-2 block h-14 w-full appearance-none rounded-xl border border-ink/50 bg-canvas px-4 text-[16px] text-ink outline-none focus:border-action focus:ring-4 focus:ring-action/20"
                   />
                   {dateError ? <FieldError id="event-date-error">{dateError}</FieldError> : null}
+                  {/* A note, not an error: e.g. a Saturday when free hire runs Monday to Friday.
+                      The live region is always there, so the note is announced when it appears. */}
+                  {f.offDayNote ? (
+                    <p id="event-date-note" role="status" className={cn("text-[15.5px] leading-relaxed text-ink", offDay && "mt-2.5")}>
+                      {offDay ? f.offDayNote : null}
+                    </p>
+                  ) : null}
                   {/* Right under the date, not at the foot of the list below. */}
                   {dateValid && !advancing ? (
                     <button
@@ -679,7 +703,7 @@ export function Funnel({ config }: { config: ClientConfig }) {
               checked={answers.timeframe === t.id}
               label={t.label}
               sub={t.description}
-              className={f.timeframes.length % 2 === 1 && i === f.timeframes.length - 1 ? "col-span-2" : undefined}
+              className={twoUp && f.timeframes.length % 2 === 1 && i === f.timeframes.length - 1 ? "col-span-2" : undefined}
               onPick={(v, adv) => pick("timeframe", v, adv, { eventDate: undefined })}
             />
           ))}
@@ -781,6 +805,25 @@ export function Funnel({ config }: { config: ClientConfig }) {
           onBlur={() => setTouched((t) => ({ ...t, name: true }))}
         />
         <Field
+          id="phone"
+          label="Phone number"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          inputRef={phoneRef}
+          value={contact.phone}
+          error={errorFor("phone")}
+          hint={
+            f.phoneHint ??
+            (f.callback.optional ? "So our events team can call to help you plan." : "So we can call you at your chosen time.")
+          }
+          onChange={(v) => {
+            setContact((c) => ({ ...c, phone: v }));
+            setServerErrors((s) => ({ ...s, phone: undefined }));
+          }}
+          onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
+        />
+        <Field
           id="email"
           label="Email address"
           type="email"
@@ -795,24 +838,8 @@ export function Funnel({ config }: { config: ClientConfig }) {
           }}
           onBlur={() => setTouched((t) => ({ ...t, email: true }))}
         />
-        <Field
-          id="phone"
-          label="Phone number"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          inputRef={phoneRef}
-          value={contact.phone}
-          error={errorFor("phone")}
-          hint={f.callback.optional ? "So our events team can call to help you plan." : "So we can call you at your chosen time."}
-          onChange={(v) => {
-            setContact((c) => ({ ...c, phone: v }));
-            setServerErrors((s) => ({ ...s, phone: undefined }));
-          }}
-          onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
-        />
 
-        {f.callback.optional ? (
+        {f.callback.optional && f.callback.slots.length ? (
           // A preference, not a question: "Any time" is already picked.
           <fieldset>
             <legend className="text-[16px] font-bold text-brand">
@@ -1205,7 +1232,7 @@ function Field({
         autoCapitalize={id === "name" ? "words" : "off"}
         autoCorrect="off"
         spellCheck={false}
-        enterKeyHint={id === "phone" ? "send" : "next"}
+        enterKeyHint={id === "email" ? "send" : "next"}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onBlur={onBlur}

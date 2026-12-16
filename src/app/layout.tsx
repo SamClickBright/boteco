@@ -5,7 +5,7 @@ import { getClientConfig } from "@/clients";
 import { fontClasses } from "@/lib/fonts";
 import { keys, PROGRESS_TTL_MS } from "@/lib/storage";
 import { GtmNoScript, TrackingScripts } from "@/components/TrackingScripts";
-import { TRACKING_BODY_NOSCRIPT, TRACKING_HEAD } from "./tracking-code";
+import { SST_SERVER_ORIGIN, TRACKING_BODY_NOSCRIPT, TRACKING_HEAD } from "./tracking-code";
 import "./globals.css";
 
 /**
@@ -67,7 +67,9 @@ const trackingEnabled = process.env.NODE_ENV === "production" && process.env.DIS
  * Tavern). Harmless when the tag is linked to a GT-… ID, so it stays. Kept in
  * its own script, never inside ClickBright's pasted code.
  */
-const SST_SERVER_URL = `(function(){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('set',{server_container_url:'https://sst.hirethenookcheltenham.co.uk'})})();`;
+const SST_SERVER_URL = SST_SERVER_ORIGIN
+  ? `(function(){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('set',{server_container_url:'${SST_SERVER_ORIGIN}'})})();`
+  : "";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const c = getClientConfig();
@@ -89,6 +91,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     "--c-danger": col.danger ?? "#9b1c1c",
     "--c-action": col.action ?? col.brand,
     "--c-action-contrast": col.actionContrast ?? col.brandContrast,
+    "--c-input": col.input ?? `color-mix(in srgb, ${col.text} 50%, ${col.background})`,
     ...(col.paper
       ? {
           "--p-background": col.paper.background,
@@ -114,14 +117,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       style={vars}
     >
       <head>
-        {trackingEnabled ? <script dangerouslySetInnerHTML={{ __html: SST_SERVER_URL }} /> : null}
+        {trackingEnabled && SST_SERVER_URL ? <script dangerouslySetInnerHTML={{ __html: SST_SERVER_URL }} /> : null}
         {/* Google Tag Manager */}
-        {trackingEnabled ? <script dangerouslySetInnerHTML={{ __html: TRACKING_HEAD }} /> : null}
+        {trackingEnabled && TRACKING_HEAD ? <script dangerouslySetInnerHTML={{ __html: TRACKING_HEAD }} /> : null}
         {/* End Google Tag Manager */}
       </head>
       <body className="min-h-dvh bg-canvas font-sans text-ink">
         {/* Google Tag Manager (noscript) */}
-        {trackingEnabled ? <noscript dangerouslySetInnerHTML={{ __html: TRACKING_BODY_NOSCRIPT }} /> : null}
+        {trackingEnabled && TRACKING_BODY_NOSCRIPT ? <noscript dangerouslySetInnerHTML={{ __html: TRACKING_BODY_NOSCRIPT }} /> : null}
         {/* End Google Tag Manager (noscript) */}
         <Script id="resume-funnel" strategy="beforeInteractive">
           {resumeScript(c.id)}

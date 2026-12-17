@@ -92,25 +92,27 @@ The browser never decides: the API re-scores every submission with the server's 
 5. Add **Create/Update Contact**: map `first_name`, `last_name`, `email`, `phone`, then each custom field to its key from the table.
 6. Branch on `lead_outcome` (If/Else) to tag, assign, notify or start nurture per outcome.
 
-### Custom fields (Boteco Do Brasil)
+### GHL setup (Boteco Do Brasil, done 17 Dec 2026)
 
-Dropdown values must match exactly, including spaces and the plain hyphen. Copy them from here. The funnel sends these exact strings, built from `src/clients/boteco-do-brasil/config.ts`; if an answer's wording changes there, add the new option in GHL too.
+Sub-account **Boteco Do Brasil** on app.clickbright.co.uk. Workflow **Main Workflow** (published): trigger Inbound Webhook, then **Create contact** (creates or updates) with these mappings. The webhook URL is only in Vercel's `GHL_WEBHOOK_URL` (Production); a new trigger gets a new URL, so Vercel must change with it.
 
-| GHL field | Type | Webhook key | Values the funnel sends |
-| --- | --- | --- | --- |
-| Event Type | Dropdown (single) | `event_type` | `Birthday party`<br>`Work night out`<br>`Corporate event`<br>`Club or society`<br>`Celebration`<br>`Something else` |
-| Guest Count | Dropdown (single) | `guest_count` | `Under 20 guests`<br>`20 - 29 guests`<br>`30 - 45 guests`<br>`46 - 60 guests`<br>`61 - 100 guests`<br>`Over 100 guests` |
-| Event Timeframe | Dropdown (single) | `event_timeframe` | `Within 4 weeks`<br>`1 - 3 months`<br>`3 - 6 months`<br>`6 months or more`<br>`Not sure yet`<br>or the month of their date (e.g. `March 2027`), so use a Single line field if you'd rather not add months |
-| Event Date | Date & time (collect: Date) | `event_date` | `2027-03-17`, or blank when they chose a timeframe |
-| Lead Outcome | Dropdown (single) | `lead_outcome_label` | `Qualified`<br>`Needs review` (`Not suitable` never arrives: nothing is turned away) |
-| Lead Outcome Reasons | Single line | `lead_outcome_reasons` | e.g. `guests_below_minimum, short_notice` (under 30 or over 60 guests, a date within 7 days) or `outside_offer_days` (an exact date on a Saturday or Sunday) |
-| Enquiry Summary | Multi line | `summary` | one line with every answer, for notes and notifications |
-| UTM Source, UTM Medium, UTM Campaign, UTM Content, UTM Term | Single line | `utm_source` … `utm_term` | from the ad link |
-| Facebook Click ID | Single line | `fbclid` | needed later for offline conversions to Meta |
-| Landing Page | Single line | `page_url` | |
-| Enquiry ID | Single line | `submission_id` | UUID, to find a submission in the logs |
+| GHL contact field | Type | Value mapped |
+| --- | --- | --- |
+| First name, Last name, Email, Phone | standard | `{{inboundWebhookRequest.first_name}}`, `.last_name`, `.email`, `.phone` |
+| Contact source | standard | `{{inboundWebhookRequest.source}}` |
+| Event Type | Single line | `{{inboundWebhookRequest.event_type}}` |
+| Guest Count | Single line | `{{inboundWebhookRequest.guest_count}}` |
+| Event Timeframe | Single line | `{{inboundWebhookRequest.event_timeframe}}` |
+| Budget | Single line | `{{inboundWebhookRequest.budget}}` |
+| Callback Time | Single line | `{{inboundWebhookRequest.callback_time}}` |
+| Lead Outcome | Single line | `{{inboundWebhookRequest.lead_outcome_label}}` |
+| Enquiry Summary | Single line | `{{inboundWebhookRequest.summary}}` |
+| UTM Source | Single line | `{{inboundWebhookRequest.utm_source}}` |
+| UTM Campaign | Single line | `{{inboundWebhookRequest.utm_campaign}}` |
+| UTM Content | Single line | `{{inboundWebhookRequest.utm_content}}` |
+| Facebook Click ID | Single line | `{{inboundWebhookRequest.fbclid}}` |
 
-Not used here: `budget` (always blank), `callback_day` (always "Any day") and `callback_time` (always "Any time"). The rep calls straight away and talks the minimum spend through on the call.
+The custom fields are single-line text (folder Additional Info), so any value the page sends is stored as is; nothing has to match a dropdown option. Other keys in the payload below (utm_medium, utm_term, page_url, submission_id, lead_outcome_reasons …) can be mapped the same way when needed.
 
 ### Payload (flat JSON)
 
